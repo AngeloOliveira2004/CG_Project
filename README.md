@@ -3,8 +3,8 @@
 ## Group T0xG0y
 | Name             | Number    | E-Mail             |
 | ---------------- | --------- | ------------------ |
-| Ângelo Oliveira        | 202207798 | ...                |
-| José Costa         | 202207871 | ...                |
+| Ângelo Oliveira        | 202207798 | up202207798@up.pt                |
+| José Costa         | 202207871 | up202207871@up.pt                |
 
 ----
 
