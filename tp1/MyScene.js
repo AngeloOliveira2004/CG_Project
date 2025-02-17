@@ -1,5 +1,8 @@
 import { CGFscene, CGFcamera, CGFaxis } from "../lib/CGF.js";
 import { MyDiamond } from "./MyDiamond.js";
+import { MyTriangle } from "./MyTriangle.js";
+import { MyParallelogram } from "./MyParallelogram.js";
+import { MySmallTriangle } from "./mySmallTriangle.js";
 
 /**
  * MyScene
@@ -26,9 +29,16 @@ export class MyScene extends CGFscene {
     //Initialize scene objects
     this.axis = new CGFaxis(this);
     this.diamond = new MyDiamond(this);
+    this.triangle = new MyTriangle(this);
+    this.parallelogram = new MyParallelogram(this);
+    this.smallTriangle = new MySmallTriangle(this);
+    this.bigTriangle = new MySmallTriangle(this);
 
     //Objects connected to MyInterface
     this.displayAxis = true;
+    this.displayTriangle = false;
+    this.displayDiamond = false;
+    this.displayParallelogram = false;
     this.scaleFactor = 1;
   }
   initLights() {
@@ -52,6 +62,7 @@ export class MyScene extends CGFscene {
     this.setSpecular(0.2, 0.4, 0.8, 1.0);
     this.setShininess(10.0);
   }
+
   display() {
     // ---- BEGIN Background, camera and axis setup
     // Clear image and depth buffer everytime we update the scene
@@ -91,8 +102,18 @@ export class MyScene extends CGFscene {
 
     // ---- BEGIN Primitive drawing section
 
-    this.diamond.display();
+    if(this.displayTriangle) this.triangle.display();
+    if(this.displayDiamond) this.diamond.display();
+    if(this.displayParallelogram) this.parallelogram.display();
 
+    this.pushMatrix();
+    this.scale(2, 2, 2);
+    this.bigTriangle.display();
+    this.popMatrix();
+    //this.bigTriangle.scale(2);
+    //this.bigTriangle.display();
+    //this.smallTriangle.display();
+    
     // ---- END Primitive drawing section
   }
 }
