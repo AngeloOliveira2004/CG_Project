@@ -2,8 +2,8 @@ import { CGFscene, CGFcamera, CGFaxis } from "../lib/CGF.js";
 import { MyDiamond } from "./MyDiamond.js";
 import { MyTriangle } from "./MyTriangle.js";
 import { MyParallelogram } from "./MyParallelogram.js";
-import { MySmallTriangle } from "./mySmallTriangle.js";
-import { MyBigTriangle} from "./myBigTriangle.js";
+import { MyTriangleSmall } from "./MyTriangleSmall.js";
+import { MyTriangleBig} from "./MyTriangleBig.js";
 
 /**
  * MyScene
@@ -32,8 +32,8 @@ export class MyScene extends CGFscene {
     this.diamond = new MyDiamond(this);
     this.triangle = new MyTriangle(this);
     this.parallelogram = new MyParallelogram(this);
-    this.smallTriangle = new MySmallTriangle(this);
-    this.bigTriangle = new MyBigTriangle(this);
+    this.smallTriangle = new MyTriangleSmall(this);
+    this.bigTriangle = new MyTriangleBig(this);
     
 
     //Objects connected to MyInterface

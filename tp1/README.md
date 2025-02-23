@@ -1,12 +1,11 @@
 # CG 2024/2025
 
-## Group T0xG0y
+## Group T11G03
 
 ## TP 1 Notes
 
-(add your main observations/remarks about your experiments here, in a bulleted list, and remove this line. Some examples below)
+- In the exercise 1 , the main difficulty was to understand how to add different options to the GUI, which was solved by reading the documentation of the library. In addition to that, another obstacle was to understand how to make the *MyParallelogram double-sided*, which was then solved by adding more indices to the *MyParallelogram* class. 
 
-- In exercise 1 we observed X
-- In exercise 2 we had difficulties in Y
+- The exercise 2 was simple , as it was simply an extension of what we had alredy done on the first exercise.
 
-![Screenshot 1](screenshots/cg-t0xgxx-tp1-n.png)
+![Screenshot 1](screenshots/CG-t11g3-tp1-1.png)
