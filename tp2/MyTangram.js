@@ -29,6 +29,9 @@ export class MyTangram extends CGFobject {
     }
 
     display() {
+
+        this.scene.pushMatrix();
+        this.scene.translate(-2, 2, 0);
         // Diamond
         this.diamond.display();
 
@@ -79,6 +82,8 @@ export class MyTangram extends CGFobject {
         this.scene.scale(1,-1,0);
         this.scene.translate(6,3,0);
         this.triangle.display();
+        this.scene.popMatrix();
+
         this.scene.popMatrix();
         
     
