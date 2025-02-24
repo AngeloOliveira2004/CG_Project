@@ -31,6 +31,8 @@ export class MyInterface extends CGFinterface {
 
         this.gui.add(this.scene, 'displayParallelogram').name('Display  Parallelogram');
 
+        this.gui.add(this.scene, 'displayTangram').name('Display Tangram');
+
         return true;
     }
 }

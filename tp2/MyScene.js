@@ -4,6 +4,7 @@ import { MyTriangle } from "./MyTriangle.js";
 import { MyParallelogram } from "./MyParallelogram.js";
 import { MyTriangleSmall } from "./MyTriangleSmall.js";
 import { MyTriangleBig} from "./MyTriangleBig.js";
+import { MyTangram } from "./MyTangram.js";
 
 /**
  * MyScene
@@ -34,6 +35,7 @@ export class MyScene extends CGFscene {
     this.parallelogram = new MyParallelogram(this);
     this.smallTriangle = new MyTriangleSmall(this);
     this.bigTriangle = new MyTriangleBig(this);
+    this.tangram = new MyTangram(this);
     
 
     //Objects connected to MyInterface
@@ -41,6 +43,7 @@ export class MyScene extends CGFscene {
     this.displayTriangle = false;
     this.displayDiamond = false;
     this.displayParallelogram = false;
+    this.displayTangram = true;
     this.scaleFactor = 1;
   }
   initLights() {
@@ -103,13 +106,16 @@ export class MyScene extends CGFscene {
     this.multMatrix(sca);
 
     // ---- BEGIN Primitive drawing section
-
+    //TP2 - Exercise 1
+    
     if(this.displayTriangle) this.triangle.display();
     if(this.displayDiamond) this.diamond.display();
     if(this.displayParallelogram) this.parallelogram.display();
-
+    if(this.displayTangram) this.tangram.display();
     //this.bigTriangle.display();
-    this.smallTriangle.display();
+    //this.smallTriangle.display();
+
+
 
     // ---- END Primitive drawing section
   }
