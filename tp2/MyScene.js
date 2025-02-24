@@ -38,7 +38,7 @@ export class MyScene extends CGFscene {
     this.tangram = new MyTangram(this);
     
 
-    //Objects connected to MyInterface
+    //Objects connected to MyInterface 
     this.displayAxis = true;
     this.displayTriangle = false;
     this.displayDiamond = false;
