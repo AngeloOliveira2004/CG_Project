@@ -33,6 +33,7 @@ export class MyTangram extends CGFobject {
         this.scene.pushMatrix();
         this.scene.translate(-2, 2, 0);
         // Diamond
+        this.scene.setDiffuse(0, 1, 0, 1);
         this.diamond.display();
 
 
@@ -40,6 +41,7 @@ export class MyTangram extends CGFobject {
         this.scene.pushMatrix();
         this.scene.rotate(this.convert_deg_to_rad(180), 0, 0, 1);
         this.scene.translate(0,1,0);
+        this.scene.setDiffuse(1, 0.69, 0, 1);
         this.triangleBig1.display();
         this.scene.popMatrix();
 
@@ -47,6 +49,7 @@ export class MyTangram extends CGFobject {
         // Triangle Big 2
         this.scene.pushMatrix();
         this.scene.translate(1,-4,0);
+        this.scene.setDiffuse(0, 0, 1, 1);
         this.triangleBig2.display();
         this.scene.popMatrix();
 
@@ -55,6 +58,7 @@ export class MyTangram extends CGFobject {
         this.scene.pushMatrix();
         this.scene.rotate(this.convert_deg_to_rad(180), 0, 0, 1);
         this.scene.translate(1,3,0);
+        this.scene.setDiffuse(0.663, 0.012, 0.812, 1);
         this.triangleSmall1.display();
         this.scene.popMatrix();
 
@@ -63,7 +67,7 @@ export class MyTangram extends CGFobject {
         this.scene.pushMatrix();
         this.scene.scale(1,-1,0);
         this.scene.translate(2,3,0);
-
+        this.scene.setDiffuse(1, 1, 0, 1);
         this.parallelogram.display();
         this.scene.popMatrix();
 
@@ -72,6 +76,7 @@ export class MyTangram extends CGFobject {
         this.scene.pushMatrix();
         this.scene.rotate(this.convert_deg_to_rad(90), 0, 0, 1);
         this.scene.translate(-3,-5,0);
+        this.scene.setDiffuse(1, 0, 0, 1);
         this.triangleSmall2.display();
         this.scene.popMatrix();
 
@@ -81,6 +86,7 @@ export class MyTangram extends CGFobject {
         this.scene.pushMatrix();
         this.scene.scale(1,-1,0);
         this.scene.translate(6,3,0);
+        this.scene.setDiffuse(1, 0, 1, 1);
         this.triangle.display();
         this.scene.popMatrix();
 
