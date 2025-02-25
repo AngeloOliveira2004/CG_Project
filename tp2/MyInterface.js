@@ -35,6 +35,8 @@ export class MyInterface extends CGFinterface {
 
         this.gui.add(this.scene, 'displayUnitCube').name('Display Unit Cube');
 
+        this.gui.add(this.scene, 'displayUnitCubeQuad').name('Display Unit Cube Quad');
+
         return true;
     }
 }

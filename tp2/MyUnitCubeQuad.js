@@ -1,0 +1,74 @@
+import {CGFobject} from '../lib/CGF.js';
+import {MyQuad} from './MyQuad.js';
+
+/**
+ * MyUnitCubeQuad
+ * @constructor
+ * @param scene - Reference to MyScene object
+ */
+
+export class MyUnitCubeQuad extends CGFobject {
+	constructor(scene) {
+	    super(scene);
+	    this.init()
+	}
+
+	init() {
+		this.quad = new MyQuad(this.scene);
+	}
+
+    convert_deg_to_rad(degrees) {
+        return degrees * Math.PI / 180;
+    }
+
+    display() {
+		//bottom
+		this.scene.pushMatrix();
+        this.scene.rotate(this.convert_deg_to_rad(180), 0, 1, 1);
+		this.scene.translate(0, 0, -0.5);
+		this.quad.display();
+		this.scene.popMatrix();
+
+        //top
+        this.scene.pushMatrix();
+        this.scene.rotate(this.convert_deg_to_rad(180), 0, 1, 1);
+		this.scene.translate(0, 0, 0.5);
+		this.quad.display();
+		this.scene.popMatrix();
+
+        //left
+        this.scene.pushMatrix();
+        this.scene.rotate(this.convert_deg_to_rad(90), 0, 0, 1);
+        this.scene.translate(0, 0, -0.5);
+        this.quad.display();
+        this.scene.popMatrix();
+
+        //back
+        this.scene.pushMatrix();
+        this.scene.rotate(this.convert_deg_to_rad(90), 0, 0, 1);
+        this.scene.translate(0, 0, -0.5);
+        this.quad.display();
+        this.scene.popMatrix();
+
+        //front
+        this.scene.pushMatrix();
+        this.scene.rotate(this.convert_deg_to_rad(90), 0, 0, 1);
+        this.scene.translate(0, 0, 0.5);
+        this.quad.display();
+        this.scene.popMatrix();
+
+        //right
+        this.scene.pushMatrix();
+        this.scene.rotate(this.convert_deg_to_rad(270), 0, 1, 0);
+        this.scene.translate(0, 0, -0.5);
+        this.quad.display();
+        this.scene.popMatrix();
+
+        //left
+        this.scene.pushMatrix();
+        this.scene.rotate(this.convert_deg_to_rad(270), 0, 1, 0);
+        this.scene.translate(0, 0, 0.5);
+        this.quad.display();
+        this.scene.popMatrix();
+	}
+}
