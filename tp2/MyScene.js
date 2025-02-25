@@ -5,6 +5,7 @@ import { MyParallelogram } from "./MyParallelogram.js";
 import { MyTriangleSmall } from "./MyTriangleSmall.js";
 import { MyTriangleBig} from "./MyTriangleBig.js";
 import { MyTangram } from "./MyTangram.js";
+import { MyUnitCube } from "./MyUnitCube.js";
 
 /**
  * MyScene
@@ -36,6 +37,7 @@ export class MyScene extends CGFscene {
     this.smallTriangle = new MyTriangleSmall(this);
     this.bigTriangle = new MyTriangleBig(this);
     this.tangram = new MyTangram(this);
+    this.unitCube = new MyUnitCube(this);
     
 
     //Objects connected to MyInterface 
@@ -43,7 +45,8 @@ export class MyScene extends CGFscene {
     this.displayTriangle = false;
     this.displayDiamond = false;
     this.displayParallelogram = false;
-    this.displayTangram = true;
+    this.displayTangram = false;
+    this.displayUnitCube = false;
     this.scaleFactor = 1;
   }
   initLights() {
@@ -111,8 +114,30 @@ export class MyScene extends CGFscene {
     if(this.displayTriangle) this.triangle.display();
     if(this.displayDiamond) this.diamond.display();
     if(this.displayParallelogram) this.parallelogram.display();
+
+    this.pushMatrix();
+
+    this.translate(4,-3,0);
+
+    this.pushMatrix();
+
+    this.translate(0.5,0.5,-0.51);
+
+    this.scale(9,5,1);
+
+    if(this.displayUnitCube) this.unitCube.display();
+
+    this.popMatrix();
+
     if(this.displayTangram) this.tangram.display();
+
+    this.popMatrix();
+
+
+
     //this.bigTriangle.display();
+
+
     //this.smallTriangle.display();
 
 
