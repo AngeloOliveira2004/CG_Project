@@ -4,7 +4,7 @@ import {CGFobject} from '../lib/CGF.js';
  * @constructor
  * @param scene - Reference to MyScene object
  */
-export class MyBigTriangle extends CGFobject {
+export class MyTriangleBig extends CGFobject {
     constructor(scene) {
         super(scene);
         this.initBuffers();
@@ -20,6 +20,10 @@ export class MyBigTriangle extends CGFobject {
         this.indices = [
             0,1,2,
             1,0,2,
+        ];
+
+        this.normals = [
+
         ];
 
         this.primitiveType = this.scene.gl.TRIANGLES;

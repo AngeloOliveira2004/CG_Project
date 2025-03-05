@@ -4,7 +4,7 @@ import {CGFobject} from '../lib/CGF.js';
  * @constructor
  * @param scene - Reference to MyScene object
  */
-export class MySmallTriangle extends CGFobject {
+export class MyParallelogram extends CGFobject {
     constructor(scene) {
         super(scene);
         this.initBuffers();
@@ -12,22 +12,24 @@ export class MySmallTriangle extends CGFobject {
 
     initBuffers() {
         this.vertices = [
-            -1,0,0, //0
-            1,0,0,  //1
-            0,1,0,  //2
+            0,0,0, //0
+            2,0,0, //1
+            1,1,0, //2
+            3,1,0, //3
         ];
 
         this.indices = [
             0,1,2,
-            1,0,2,
+            1,3,2,
+            2,1,0,
+            2,3,1
+        ];
+
+        this.normals = [
+
         ];
 
         this.primitiveType = this.scene.gl.TRIANGLES;
-        this.initGLBuffers();
-    }
-
-    scale(s) {
-        this.vertices = this.vertices.map(v => v * s);
         this.initGLBuffers();
     }
 }
