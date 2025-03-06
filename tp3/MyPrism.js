@@ -73,6 +73,7 @@ export class MyPrism extends CGFobject {
                 // Back Face Triangles (reversed order)
                 this.indices.push(baseIndex + 4, baseIndex + 6, baseIndex + 5);
                 this.indices.push(baseIndex + 5, baseIndex + 6, baseIndex + 7);
+                
             }
         }
 
