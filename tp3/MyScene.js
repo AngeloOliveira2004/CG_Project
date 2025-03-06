@@ -35,10 +35,12 @@ export class MyScene extends CGFscene {
         this.pyramid = new MyPyramid(this, 3, 1);
         this.tangram = new MyTangram(this);
         this.myUnitCube = new MyUnitCube(this);
-        this.prism = new MyPrism(this, 10, 5);
+        this.prism = new MyPrism(this, 8, 20);
         
         this.objects = [this.plane, this.pyramid, this.cone , this.tangram , this.myUnitCube , this.prism];
 
+        this.displayLight1 = true;
+        this.displayLight2 = true;
         
         //this.displayTangram = true;
         //this.displayUnitCube = true;
@@ -183,6 +185,8 @@ export class MyScene extends CGFscene {
 
         this.pushMatrix();
         this.scale(this.scaleFactor,this.scaleFactor,this.scaleFactor);
+
+        this.rotate(-Math.PI/2,1,0,0);
         
         if (this.displayNormals)
             this.objects[this.selectedObject].enableNormalViz();
@@ -191,6 +195,17 @@ export class MyScene extends CGFscene {
         
         this.objects[this.selectedObject].display();
         this.popMatrix();
+
+        if (this.displayLight1 == true)
+            this.lights[0].setVisible(true);
+        else
+            this.lights[0].setVisible(false);
+
+        if (this.displayLight2 == true)
+            this.lights[1].setVisible(true);
+        else
+            this.lights[1].setVisible(false);
+
 
         // ---- END Primitive drawing section
     }

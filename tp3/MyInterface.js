@@ -21,6 +21,8 @@ export class MyInterface extends CGFinterface {
         this.gui.add(this.scene, 'displayNormals').name("Display normals");
         //this.gui.add(this.scene, 'displayTangram').name('Display Tangram'); 
         //this.gui.add(this.scene, 'displayUnitCube').name('Display Unit Cube'); 
+        this.gui.add(this.scene, 'displayLight1').name("Display light1");
+        this.gui.add(this.scene, 'displayLight2').name("Display light2");
 
         // example of a dropdown that has numeric ID's associated, 
         // and an event handler to be called when the selection changes
