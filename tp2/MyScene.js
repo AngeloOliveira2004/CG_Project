@@ -120,6 +120,8 @@ export class MyScene extends CGFscene {
 
     this.pushMatrix();
 
+    this.rotate(-Math.PI/2,1,0,0);
+
     this.translate(4,-3,0);
 
     this.pushMatrix();
