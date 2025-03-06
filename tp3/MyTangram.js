@@ -58,11 +58,11 @@ export class MyTangram extends CGFobject {
         this.materialTriangleSmall1.setShininess(50.0);
 
         // Material para o triângulo pequeno 2 (rosa)
-        this.materialTriangleSmall2 = new CGFappearance(this.scene);
-        this.materialTriangleSmall2.setAmbient(1.0, 0.7, 0.8, 1.0);  // Rosa
-        this.materialTriangleSmall2.setDiffuse(1.0, 0.5, 0.7, 1.0);
-        this.materialTriangleSmall2.setSpecular(1.0, 1.0, 1.0, 1.0);  // Alta componente especular
-        this.materialTriangleSmall2.setShininess(50.0);
+        this.materialTriangle = new CGFappearance(this.scene);
+        this.materialTriangle.setAmbient(1.0, 0.7, 0.8, 1.0);  // Rosa
+        this.materialTriangle.setDiffuse(1.0, 0.5, 0.7, 1.0);
+        this.materialTriangle.setSpecular(1.0, 1.0, 1.0, 1.0);  // Alta componente especular
+        this.materialTriangle.setShininess(50.0);
 
         // Material para o paralelogramo (amarelo)
         this.materialParallelogram = new CGFappearance(this.scene);
@@ -72,25 +72,25 @@ export class MyTangram extends CGFobject {
         this.materialParallelogram.setShininess(50.0);
 
         // Material para o triângulo (vermelho)
-        this.materialTriangle = new CGFappearance(this.scene);
-        this.materialTriangle.setAmbient(1.0, 0.0, 0.0, 1.0);  // Vermelho
-        this.materialTriangle.setDiffuse(1.0, 0.0, 0.0, 1.0);
-        this.materialTriangle.setSpecular(1.0, 1.0, 1.0, 1.0);  // Alta componente especular
-        this.materialTriangle.setShininess(50.0);
+        this.materialTriangleSmall2 = new CGFappearance(this.scene);
+        this.materialTriangleSmall2.setAmbient(1.0, 0.0, 0.0, 1.0);  // Vermelho
+        this.materialTriangleSmall2.setDiffuse(1.0, 0.0, 0.0, 1.0);
+        this.materialTriangleSmall2.setSpecular(1.0, 1.0, 1.0, 1.0);  // Alta componente especular
+        this.materialTriangleSmall2.setShininess(50.0);
 
         // Material para o triângulo grande 1 (azul)
-        this.materialTriangleBig1 = new CGFappearance(this.scene);
-        this.materialTriangleBig1.setAmbient(0.0, 0.5, 1.0, 1.0);  // Azul
-        this.materialTriangleBig1.setDiffuse(0.0, 0.5, 1.0, 1.0);
-        this.materialTriangleBig1.setSpecular(1.0, 1.0, 1.0, 1.0);  // Alta componente especular
-        this.materialTriangleBig1.setShininess(50.0);
-
-        // Material para o triângulo grande 2 (laranja)
         this.materialTriangleBig2 = new CGFappearance(this.scene);
-        this.materialTriangleBig2.setAmbient(1.0, 0.5, 0.0, 1.0);  // Laranja
-        this.materialTriangleBig2.setDiffuse(1.0, 0.5, 0.0, 1.0);
+        this.materialTriangleBig2.setAmbient(0.0, 0.5, 1.0, 1.0);  // Azul
+        this.materialTriangleBig2.setDiffuse(0.0, 0.5, 1.0, 1.0);
         this.materialTriangleBig2.setSpecular(1.0, 1.0, 1.0, 1.0);  // Alta componente especular
         this.materialTriangleBig2.setShininess(50.0);
+
+        // Material para o triângulo grande 2 (laranja)
+        this.materialTriangleBig1 = new CGFappearance(this.scene);
+        this.materialTriangleBig1.setAmbient(1.0, 0.5, 0.0, 1.0);  // Laranja
+        this.materialTriangleBig1.setDiffuse(1.0, 0.5, 0.0, 1.0);
+        this.materialTriangleBig1.setSpecular(1.0, 1.0, 1.0, 1.0);  // Alta componente especular
+        this.materialTriangleBig1.setShininess(50.0);
     }
 
     display() {
