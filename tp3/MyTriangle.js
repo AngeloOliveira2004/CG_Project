@@ -25,7 +25,10 @@ export class MyTriangle extends CGFobject {
         this.normals = [
             0,0,1,
             0,0,1,
-            0,0,1
+            0,0,1,
+            0,0,-1,
+            0,0,-1,
+            0,0,-1
         ];
 
         this.primitiveType = this.scene.gl.TRIANGLES;

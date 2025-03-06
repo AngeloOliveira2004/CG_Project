@@ -23,7 +23,12 @@ export class MyTriangleBig extends CGFobject {
         ];
 
         this.normals = [
-
+            0, 0, 1, // normal for vertex 0
+            0, 0, 1, // normal for vertex 1
+            0, 0, 1, // normal for vertex 2
+            0, 0, -1,
+            0, 0, -1,
+            0, 0, -1
         ];
 
         this.primitiveType = this.scene.gl.TRIANGLES;

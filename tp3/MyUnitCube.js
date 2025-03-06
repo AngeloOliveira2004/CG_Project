@@ -52,6 +52,33 @@ export class MyUnitCube extends CGFobject {
 			5, 1, 0 // bottom
 		];
 
+		this.normals = [
+			-1, 0, 0, // normal for vertex 0
+			-1, 0, 0, // normal for vertex 1
+			-1, 0, 0, // normal for vertex 2
+			-1, 0, 0, // normal for vertex 3
+			1, 0, 0, // normal for vertex 4
+			1, 0, 0, // normal for vertex 5
+			1, 0, 0, // normal for vertex 6
+			1, 0, 0, // normal for vertex 7
+			0, 0, 1, // normal for vertex 0
+			0, 0, 1, // normal for vertex 1
+			0, 0, 1, // normal for vertex 2
+			0, 0, 1, // normal for vertex 3
+			0, 0, -1, // normal for vertex 4
+			0, 0, -1, // normal for vertex 5
+			0, 0, -1, // normal for vertex 6
+			0, 0, -1, // normal for vertex 7
+			0, 1, 0, // normal for vertex 0
+			0, 1, 0, // normal for vertex 1
+			0, 1, 0, // normal for vertex 2
+			0, 1, 0, // normal for vertex 3
+			0, -1, 0, // normal for vertex 4
+			0, -1, 0, // normal for vertex 5
+			0, -1, 0, // normal for vertex 6
+			0, -1, 0 // normal for vertex 7
+		];
+
 		//The defined indices (and corresponding vertices)
 		//will be read in groups of three to draw triangles
 		this.primitiveType = this.scene.gl.TRIANGLES;
