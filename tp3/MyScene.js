@@ -146,10 +146,16 @@ export class MyScene extends CGFscene {
 
         this.updateCustomMaterial();
 
-        this.materials = [this.material1, this.material2, this.material3, this.customMaterial];
+        this.woodMaterial = new CGFappearance(this);
+        this.woodMaterial.setAmbient(0.2, 0.1, 0.05, 1);
+        this.woodMaterial.setDiffuse(0.4, 0.2, 0.07, 1.0);
+        this.woodMaterial.setSpecular(0.02, 0.01, 0.005, 1);
+        this.woodMaterial.setShininess(5.0);
+
+        this.materials = [this.material1, this.material2, this.material3, this.woodMaterial, this.customMaterial];
 
         // Labels and ID's for object selection on MyInterface
-        this.materialIDs = {'Red Ambient': 0, 'Red Diffuse': 1, 'Red Specular': 2, 'Custom': 3 };
+        this.materialIDs = {'Red Ambient': 0, 'Red Diffuse': 1, 'Red Specular': 2, 'Wood' : 3 ,'Custom': 4 };
     }
     display() {
         // ---- BEGIN Background, camera and axis setup
