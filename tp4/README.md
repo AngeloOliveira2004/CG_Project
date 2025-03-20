@@ -2,7 +2,7 @@
 
 ## Group T11G03
 
-## TP 2 Notes
+## TP 4 Notes
 
 - **Exercise 1:** At first, we had some trouble with defining the textures and applying them to the respective materials since we were not yet familiarized with the correct functions. However, after some research and testing, we were able to get the desired result. The hardest part was understanding how to define the textures coordinates, but we still managed to.
 
