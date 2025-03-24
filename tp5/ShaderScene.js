@@ -71,11 +71,11 @@ export class ShaderScene extends CGFscene {
 		this.appearance.setSpecular(0.0, 0.0, 0.0, 1);
 		this.appearance.setShininess(120);
 
-		this.texture = new CGFtexture(this, "textures/texture.jpg");
+		this.texture = new CGFtexture(this, "textures/waterTex.jpg");
 		this.appearance.setTexture(this.texture);
 		this.appearance.setTextureWrap('REPEAT', 'REPEAT');
 
-		this.texture2 = new CGFtexture(this, "textures/FEUP.jpg");
+		this.texture2 = new CGFtexture(this, "textures/waterMap.jpg");
 
 		// shaders initialization
 
@@ -91,7 +91,8 @@ export class ShaderScene extends CGFscene {
 			new CGFshader(this.gl, "shaders/texture1.vert", "shaders/convolution.frag"),
 			new CGFshader(this.gl, "shaders/blueAndYellow.vert", "shaders/blueAndYellow.frag"),
 			new CGFshader(this.gl, "shaders/blueAndYellowAnimation.vert", "shaders/blueAndYellowAnimation.frag"),
-			new CGFshader(this.gl, "shaders/texture1.vert", "shaders/Grayscale.frag")
+			new CGFshader(this.gl, "shaders/texture1.vert", "shaders/Grayscale.frag"),
+			new CGFshader(this.gl, "shaders/water.vert", "shaders/water.frag")
 		];
 
 		// additional texture will have to be bound to texture unit 1 later, when using the shader, with "this.texture2.bind(1);"
@@ -115,7 +116,8 @@ export class ShaderScene extends CGFscene {
 			'Convolution': 8,
 			'blue and yellow' : 9,
 			'blue and yellow animation' : 10,
-			'Grayscale' : 11
+			'Grayscale' : 11,
+			'Water': 12
 		};
 
 		// shader code panels references
@@ -204,6 +206,9 @@ export class ShaderScene extends CGFscene {
 
 		if (this.selectedExampleShader == 10)
 			this.testShaders[10].setUniformsValues({ timeFactor: t / 100 % 100 });
+
+		if(this.selectedExampleShader == 12)
+			this.testShaders[12].setUniformsValues({ timeFactor: t / 100 % 50 });
 	}
 
 	// main display function
