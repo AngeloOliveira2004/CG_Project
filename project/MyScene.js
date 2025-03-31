@@ -1,5 +1,6 @@
 import { CGFscene, CGFcamera, CGFaxis , CGFappearance, CGFtexture } from "../lib/CGF.js";
 import { MyPlane } from "./MyPlane.js";
+import { MySphere } from "./MySphere.js";
 
 /**
  * MyScene
@@ -30,12 +31,21 @@ export class MyScene extends CGFscene {
     //Initialize scene objects
     this.axis = new CGFaxis(this, 20, 1);
     this.plane = new MyPlane(this, 64, 0, 20, 0, 20);
+    this.sphere = new MySphere(this, 100, 32, 16); // radius is 100 , can adjust the slices and stacks later
 
     //Textures for plane
     this.planeTexture = new CGFtexture(this, "textures/grass.jpg");
     this.planeMaterial = new CGFappearance(this);
     this.planeMaterial.setTexture(this.planeTexture);
     this.planeMaterial.setTextureWrap('REPEAT', 'REPEAT');
+
+    //Texture for sphere
+    this.sphereTexture = new CGFtexture(this, "textures/earth.jpg"); // ou qualquer textura tua
+    this.gl.texParameteri(this.sphereTexture.texture, this.gl.TEXTURE_MAG_FILTER, this.gl.NEAREST);
+    this.sphereMaterial = new CGFappearance(this);
+    this.sphereMaterial.setTexture(this.sphereTexture);
+    this.sphereMaterial.setTextureWrap('REPEAT', 'REPEAT');
+
   }
   initLights() {
     this.lights[0].setPosition(200, 200, 200, 1);
@@ -96,9 +106,20 @@ export class MyScene extends CGFscene {
 
     this.setDefaultAppearance();
 
+    /*
+    this.pushMatrix();
     this.planeMaterial.apply();
     this.scale(400, 1, 400);
     this.rotate(-Math.PI / 2, 1, 0, 0);
     this.plane.display();
+    this.popMatrix();
+    */
+
+    this.pushMatrix();
+    this.sphereMaterial.apply();
+    this.pushMatrix();
+    this.translate(0, 5, 0);
+    this.sphere.display();
+    this.popMatrix();
   }
 }
