@@ -1,6 +1,7 @@
 import { CGFscene, CGFcamera, CGFaxis , CGFappearance, CGFtexture } from "../lib/CGF.js";
 import { MyPlane } from "./MyPlane.js";
 import { MySphere } from "./MySphere.js";
+import { MyPanorama } from "./MyPanorama.js";
 
 /**
  * MyScene
@@ -32,6 +33,7 @@ export class MyScene extends CGFscene {
     this.axis = new CGFaxis(this, 20, 1);
     this.plane = new MyPlane(this, 64, 0, 20, 0, 20);
     this.sphere = new MySphere(this, 100, 32, 16); // radius is 100 , can adjust the slices and stacks later
+    this.panorama = new MyPanorama(this, new CGFtexture(this, "textures/panorama2.jpg")); 
 
     //Textures for plane
     this.planeTexture = new CGFtexture(this, "textures/grass.jpg");
@@ -55,11 +57,11 @@ export class MyScene extends CGFscene {
   }
   initCameras() {
     this.camera = new CGFcamera(
-      0.4,
-      0.1,
-      1000,
-      vec3.fromValues(200, 200, 200),
-      vec3.fromValues(0, 0, 0)
+      Math.PI/2,  // 90 degrees in radians - good starting point for panoramic views
+      0.1,        // Near clipping plane
+      1500,       // Far clipping plane - make sure this is larger than your sphere radius
+      vec3.fromValues(200, 200, 200),  // Camera position - starting at center
+      vec3.fromValues(0, 0, -1)  // Look at / target position - looking in -Z direction initially
     );
   }
   checkKeys() {
@@ -115,11 +117,15 @@ export class MyScene extends CGFscene {
     this.popMatrix();
     */
 
-    this.pushMatrix();
-    this.sphereMaterial.apply();
-    this.pushMatrix();
-    this.translate(0, 5, 0);
-    this.sphere.display();
-    this.popMatrix();
+    // In the display method before rendering panorama
+    this.gl.disable(this.gl.CULL_FACE);
+    this.panorama.display();
+    this.gl.enable(this.gl.CULL_FACE);
+
+    // this.sphereMaterial.apply();
+    // this.pushMatrix();
+    // this.translate(0, 5, 0);
+    // this.sphere.display();
+    // this.popMatrix();
   }
 }
