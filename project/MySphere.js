@@ -15,8 +15,6 @@ export class MySphere extends CGFobject {
     this.normals = [];
     this.texCoords = [];
 
-    const normalScale = this.inverted ? -1 : 1;
-
     for (let stack = 0; stack <= this.stacks; stack++) {
       const phi = (stack * Math.PI) / this.stacks;
       const sinPhi = Math.sin(phi);
