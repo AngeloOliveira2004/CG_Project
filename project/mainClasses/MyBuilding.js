@@ -1,5 +1,5 @@
-import { CGFobject, CGFappearance } from '../lib/CGF.js';
-import { MyUnitCube } from './MyUnitCube.js';
+import { CGFobject, CGFappearance } from '../../lib/CGF.js';
+import { MyUnitCube } from '../auxiliaryClasses/MyUnitCube.js';
 import { MyWindow } from './MyWindow.js';
 
 export class MyBuilding extends CGFobject {
