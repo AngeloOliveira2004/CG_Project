@@ -33,7 +33,7 @@ export class MyScene extends CGFscene {
     this.axis = new CGFaxis(this, 20, 1);
     this.plane = new MyPlane(this, 64, 0, 20, 0, 20);
     this.sphere = new MySphere(this, 100, 32, 16); // radius is 100 , can adjust the slices and stacks later
-    this.panorama = new MyPanorama(this, new CGFtexture(this, "textures/panorama2.jpg")); 
+    this.panorama = new MyPanorama(this, new CGFtexture(this, "textures/panorama3.jpg")); 
 
     //Textures for plane
     this.planeTexture = new CGFtexture(this, "textures/grass.jpg");
