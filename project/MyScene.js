@@ -2,6 +2,7 @@ import { CGFscene, CGFcamera, CGFaxis , CGFappearance, CGFtexture } from "../lib
 import { MyPlane } from "./MyPlane.js";
 import { MySphere } from "./MySphere.js";
 import { MyPanorama } from "./MyPanorama.js";
+import { MyWindow } from "./MyWindow.js";
 
 /**
  * MyScene
@@ -35,6 +36,8 @@ export class MyScene extends CGFscene {
     this.sphere = new MySphere(this, 100, 32, 16); // radius is 100 , can adjust the slices and stacks later
     this.panorama = new MyPanorama(this, new CGFtexture(this, "textures/panorama3.jpg")); 
 
+    this.window = new MyWindow(this , "textures/windowTextures/window1.jpg");
+
     //Textures for plane
     this.planeTexture = new CGFtexture(this, "textures/grass.jpg");
     this.planeMaterial = new CGFappearance(this);
@@ -60,8 +63,8 @@ export class MyScene extends CGFscene {
       Math.PI/2,  // 90 degrees in radians - good starting point for panoramic views
       0.1,        // Near clipping plane
       1500,       // Far clipping plane - make sure this is larger than your sphere radius
-      vec3.fromValues(200, 200, 200),  // Camera position - starting at center
-      vec3.fromValues(0, 0, -1)  // Look at / target position - looking in -Z direction initially
+      vec3.fromValues(0, 0, 100),  // Camera position - starting at center
+      vec3.fromValues(0, 0, 0)  // Look at / target position - looking in -Z direction initially
     );
   }
   checkKeys() {
@@ -108,24 +111,27 @@ export class MyScene extends CGFscene {
 
     this.setDefaultAppearance();
 
-    /*
     this.pushMatrix();
     this.planeMaterial.apply();
     this.scale(400, 1, 400);
     this.rotate(-Math.PI / 2, 1, 0, 0);
     this.plane.display();
     this.popMatrix();
-    */
+    
 
     // In the display method before rendering panorama
     this.gl.disable(this.gl.CULL_FACE);
     this.panorama.display();
     this.gl.enable(this.gl.CULL_FACE);
 
-    // this.sphereMaterial.apply();
-    // this.pushMatrix();
-    // this.translate(0, 5, 0);
-    // this.sphere.display();
-    // this.popMatrix();
+    //this.window.display();
+
+    /*
+    this.sphereMaterial.apply();
+    this.pushMatrix();
+    this.translate(0, 5, 0);
+    this.sphere.display();
+    this.popMatrix();
+    */
   }
 }
