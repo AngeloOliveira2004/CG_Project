@@ -36,7 +36,7 @@ export class MyScene extends CGFscene {
     this.sphere = new MySphere(this, 100, 32, 16); // radius is 100 , can adjust the slices and stacks later
     this.panorama = new MyPanorama(this, new CGFtexture(this, "textures/panorama3.jpg")); 
 
-    this.window = new MyWindow(this , "textures/windowTextures/window1.jpg");
+    this.window = new MyWindow(this , 500 , 500 , "textures/windowTextures/window1.jpg");
 
     //Textures for plane
     this.planeTexture = new CGFtexture(this, "textures/grass.jpg");
@@ -63,8 +63,8 @@ export class MyScene extends CGFscene {
       Math.PI/2,  // 90 degrees in radians - good starting point for panoramic views
       0.1,        // Near clipping plane
       1500,       // Far clipping plane - make sure this is larger than your sphere radius
-      vec3.fromValues(0, 0, 100),  // Camera position - starting at center
-      vec3.fromValues(0, 0, 0)  // Look at / target position - looking in -Z direction initially
+      vec3.fromValues(0, 0, 150),  // Camera position - starting at center
+      vec3.fromValues(0, 0, 1)  // Look at / target position - looking in -Z direction initially
     );
   }
   checkKeys() {
@@ -124,7 +124,7 @@ export class MyScene extends CGFscene {
     this.panorama.display();
     this.gl.enable(this.gl.CULL_FACE);
 
-    //this.window.display();
+    this.window.display();
 
     /*
     this.sphereMaterial.apply();
