@@ -6,11 +6,10 @@ export class MyWindow extends CGFobject {
         this.width = width;
         this.height = height;
         this.texture = texture;
-        
-        this.windowTexture = new CGFtexture(scene, texture); // ou qualquer textura tua
-        this.scene.gl.texParameteri(this.windowTexture.texture, scene.gl.TEXTURE_MAG_FILTER, scene.gl.NEAREST);
+         // ou qualquer textura tua
+        this.scene.gl.texParameteri(this.texture, scene.gl.TEXTURE_MAG_FILTER, scene.gl.NEAREST);
         this.windowMaterial = new CGFappearance(scene);
-        this.windowMaterial.setTexture(this.windowTexture);
+        this.windowMaterial.setTexture(this.texture);
         this.windowMaterial.setTextureWrap('WRAP', 'WRAP');
 
         this.initBuffers();

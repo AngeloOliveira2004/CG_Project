@@ -1,5 +1,6 @@
 import { CGFobject, CGFappearance } from '../lib/CGF.js';
 import { MyUnitCube } from './MyUnitCube.js';
+import { MyWindow } from './MyWindow.js';
 
 export class MyBuilding extends CGFobject {
     constructor(scene, width, floors, windowsPerFloor, windowTexture, buildingColor) {
@@ -10,6 +11,7 @@ export class MyBuilding extends CGFobject {
         this.windowsPerFloor = windowsPerFloor;
         this.windowTexture = windowTexture;
         this.buildingColor = buildingColor;
+        this.window = new MyWindow(scene, 0.8, 0.8, windowTexture);
 
         // Appearance for the building color
         this.buildingAppearance = new CGFappearance(scene);
@@ -32,8 +34,8 @@ export class MyBuilding extends CGFobject {
 
         // Center module (full height)
         this.scene.pushMatrix();
-        this.scene.translate(0, this.floors / 2, 0);
-        this.scene.scale(moduleWidth, this.floors + 2, 5);
+        this.scene.translate(0, this.floors - 1, 0);
+        this.scene.scale(moduleWidth, this.floors + 1, 5);
         this.buildingAppearance.apply();
         this.unitCube.display();
         this.scene.popMatrix();
@@ -45,5 +47,19 @@ export class MyBuilding extends CGFobject {
         this.buildingAppearance.apply();
         this.unitCube.display();
         this.scene.popMatrix();
+
+        for (let i = 0; i < this.floors; i++) {
+            for (let j = 0; j < this.windowsPerFloor; j++) {
+                this.scene.pushMatrix();
+                const spacing = moduleWidth / (this.windowsPerFloor + 1);
+                const x = -moduleWidth / 2 + spacing * (j + 1);
+                const y = i + 0.5;
+                const z = 2.51;
+                this.scene.translate(x, y, z);
+                this.window.display();
+                this.scene.popMatrix();
+            }
+        }
+        
     }
 }

@@ -36,7 +36,7 @@ export class MyScene extends CGFscene {
     this.plane = new MyPlane(this, 64, 0, 20, 0, 20);
     this.sphere = new MySphere(this, 100, 32, 16); // radius is 100 , can adjust the slices and stacks later
     this.panorama = new MyPanorama(this, new CGFtexture(this, "textures/panorama4.jpg")); 
-    this.building = new MyBuilding(this, 10, 3, 2, new CGFtexture(this, "textures/window.jpg"), [0.2, 0.5, 0.8, 1.0]); // width , height , windows per floor , window texture , color
+    this.building = new MyBuilding(this, 10, 3, 2, new CGFtexture(this, "textures/windowTextures/window3.jpg") , [0.2, 0.5, 0.8, 1.0]); // width , height , windows per floor , window texture , color
 
     //Textures for plane
     this.planeTexture = new CGFtexture(this, "textures/grass.jpg");
