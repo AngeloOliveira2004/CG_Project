@@ -2,64 +2,103 @@ import { CGFobject } from "../../lib/CGF.js";
 import { MyTree } from "./MyTree.js";
 
 export class MyForest extends CGFobject {
-  constructor(scene, rows = 5, cols = 4, areaWidth = 20, areaDepth = 20) {
+  constructor(scene, 
+    rows ,
+    cols ,
+    width ,  // Total width of forest area
+    depth ,  // Total depth of forest area
+    minHeight ,
+    maxHeight ,
+    minRadius ,
+    maxRadius ,
+    positionVariance , // Increased for more natural distribution
+    angleVariance ,     // Maximum tree inclination in degrees
+    foliageColors ,
+    treeDensityFactor ,  // Add more trees than the base grid (1.5x as many)
+    foliageMaterial,
+    trunkMaterial
+  ) {
     super(scene);
+    
     this.rows = rows;
     this.cols = cols;
-    this.areaWidth = areaWidth;
-    this.areaDepth = areaDepth;
-
+    this.width = width;
+    this.depth = depth;
     this.trees = [];
+    
+    // Calculate cell dimensions
+    this.cellWidth = width / (cols * Math.sqrt(treeDensityFactor));
+    this.cellDepth = depth / (rows * Math.sqrt(treeDensityFactor));
+    
+    // Calculate actual number of trees based on density factor
+    this.actualRows = Math.floor(rows * Math.sqrt(treeDensityFactor));
+    this.actualCols = Math.floor(cols * Math.sqrt(treeDensityFactor));
 
-    this.generateForest();
+    this.foliageMaterial = foliageMaterial;
+    this.trunkMaterial = trunkMaterial;
+    
+    this.initTrees(minHeight, maxHeight, minRadius, maxRadius, positionVariance, angleVariance, foliageColors);
   }
-
-  generateForest() {
-    this.trees = [];
   
-    const xStep = this.areaWidth / (this.cols - 1);
-    const zStep = this.areaDepth / (this.rows - 1);
-  
-    for (let row = 0; row < this.rows; row++) {
-      for (let col = 0; col < this.cols; col++) {
-        // Base grid-aligned position
-        const baseX = -this.areaWidth / 2 + col * xStep;
-        const baseZ = -this.areaDepth / 2 + row * zStep;
-  
-        // Small offset for randomness, max 20% of step
-        const offsetX = (Math.random() - 0.5) * xStep * 0.4;
-        const offsetZ = (Math.random() - 0.5) * zStep * 0.4;
-  
+  initTrees(minHeight, maxHeight, minRadius, maxRadius, positionVariance, angleVariance, foliageColors) {
+    // Create trees with random parameters
+    for (let row = 0; row < this.actualRows; row++) {
+      for (let col = 0; col < this.actualCols; col++) {
+        // Base position (center of the cell)
+        const baseX = (col + 0.5) * this.cellWidth - this.width/2;
+        const baseZ = (row + 0.5) * this.cellDepth - this.depth/2;
+        
+        // Add random offset within the cell
+        const offsetX = (Math.random() * 2 - 1) * positionVariance * this.cellWidth/2;
+        const offsetZ = (Math.random() * 2 - 1) * positionVariance * this.cellDepth/2;
+        
         const x = baseX + offsetX;
         const z = baseZ + offsetZ;
-  
-        // Random parameters
-        const height = 6 + Math.random() * 6;
-        const trunkRadius = 0.3 + Math.random() * 0.3;
-        const angle = Math.random() * 15;
-        const axis = Math.random() > 0.5 ? 'X' : 'Z';
-        const foliageGreen = 0.4 + Math.random() * 0.2;
-        const foliageColor = [0, foliageGreen, 0];
-  
+        
+        // Skip some trees randomly to create clearings and paths
+        if (Math.random() < 0.1) continue;
+        
+        // Generate random parameters for the tree
+        const height = minHeight + Math.random() * (maxHeight - minHeight);
+        const trunkRadius = minRadius + Math.random() * (maxRadius - minRadius);
+        const angle = Math.random() * angleVariance * 2 - angleVariance; // Random angle between -variance and +variance
+        const axis = Math.random() > 0.5 ? 'X' : 'Z'; // Randomly choose inclination axis
+        
+        // Choose a random foliage color from the available options
+        const foliageColor = foliageColors[Math.floor(Math.random() * foliageColors.length)];
+      
+        // Create the tree
         const tree = new MyTree(this.scene, {
-          height,
-          trunkRadius,
-          angle,
-          axis,
-          foliageColor
+          angle: angle,
+          axis: axis,
+          trunkRadius: trunkRadius,
+          height: height,
+          foliageColor: foliageColor,
+          foliageMaterial: this.foliageMaterial,
+          trunkMaterial: this.trunkMaterial,
         });
-  
-        this.trees.push({ tree, x, z });
+        
+        // Store the tree with its position
+        this.trees.push({
+          tree: tree,
+          x: x,
+          z: z
+        });
       }
     }
   }
   
-
   display() {
-    for (const { tree, x, z } of this.trees) {
+    // Draw each tree at its position
+    for (const treeObj of this.trees) {
       this.scene.pushMatrix();
-      this.scene.translate(x, 0, z);
-      tree.display();
+      
+      // Position the tree
+      this.scene.translate(treeObj.x, 0, treeObj.z);
+      
+      // Display the tree
+      treeObj.tree.display();
+      
       this.scene.popMatrix();
     }
   }

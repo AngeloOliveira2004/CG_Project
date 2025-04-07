@@ -37,8 +37,32 @@ export class MyScene extends CGFscene {
     this.sphere = new MySphere(this, 100, 32, 16); // radius is 100 , can adjust the slices and stacks later
     this.panorama = new MyPanorama(this, new CGFtexture(this, "textures/panorama4.jpg")); 
     this.building = new MyBuilding(this, 10, 3, 2, new CGFtexture(this, "textures/windowTextures/window4.jpg") , [0.2, 0.5, 0.8, 1.0]); // width , height , windows per floor , window texture , color
-    this.forest = new MyForest(this, 10, 10, 1, 1); // width , height , trees per floor , tree height
 
+    this.leaveTexture = new CGFtexture(this, "textures/treeTextures/treeLeaves.jpg"); 
+    this.leaveMaterial = new CGFappearance(this);
+    this.leaveMaterial.setTexture(this.leaveTexture);
+    this.leaveMaterial.setTextureWrap('REPEAT', 'REPEAT');
+
+    this.trunkTexture = new CGFtexture(this, "textures/treeTextures/treeTrunk.jpg"); 
+    this.trunkMaterial = new CGFappearance(this);
+    this.trunkMaterial.setTexture(this.trunkTexture);
+    this.trunkMaterial.setTextureWrap('REPEAT', 'REPEAT');
+    this.trunkMaterial.setAmbient(0.4, 0.3, 0.2, 1);
+
+    this.forest = new MyForest(
+      this, 
+      4, 5, 15, 15, 8, 15, 0.6, 1.2, 0.7, 10, [
+      [0, 0.5, 0],          
+      [0.1, 0.6, 0.1],      
+      [0, 0.4, 0],          
+      [0.2, 0.5, 0.1],      
+      [0, 0.3, 0.1]         
+      ],
+      1.5, 
+      this.leaveMaterial, 
+      this.trunkMaterial
+    ); 
+    
     //Textures for plane
     this.planeTexture = new CGFtexture(this, "textures/grass.jpg");
     this.planeMaterial = new CGFappearance(this);

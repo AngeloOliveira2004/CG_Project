@@ -1,11 +1,5 @@
-import {CGFobject} from "../../lib/CGF.js";
-/**
-* MyPyramid
-* @constructor
- * @param scene - Reference to MyScene object
- * @param slices - number of divisions around the Y axis
- * @param stacks - number of divisions along the Y axis
-*/
+import { CGFobject } from "../../lib/CGF.js";
+
 export class MyPyramid extends CGFobject {
   constructor(scene, slices, stacks) {
     super(scene);
@@ -18,6 +12,7 @@ export class MyPyramid extends CGFobject {
     this.vertices = [];
     this.indices = [];
     this.normals = [];
+    this.texCoords = [];
     
     // Angle for each slice
     var ang = 0;
@@ -59,6 +54,14 @@ export class MyPyramid extends CGFobject {
       this.normals.push(...normal);
       this.normals.push(...normal);
       
+      // Texture coordinates for the lateral face
+      // Top vertex
+      this.texCoords.push(0.5, 1);
+      // Bottom left vertex
+      this.texCoords.push(i / this.slices, 0);
+      // Bottom right vertex
+      this.texCoords.push((i + 1) / this.slices, 0);
+      
       // Indices for the lateral face
       this.indices.push(3*i, (3*i+1), (3*i+2));
       
@@ -70,6 +73,7 @@ export class MyPyramid extends CGFobject {
     var baseCenter = this.vertices.length / 3;
     this.vertices.push(0, 0, 0);
     this.normals.push(0, -1, 0); // Base normal points down
+    this.texCoords.push(0.5, 0.5); // Center of base
     
     // Add vertices for the base perimeter
     var baseStart = this.vertices.length / 3;
@@ -80,6 +84,10 @@ export class MyPyramid extends CGFobject {
       
       this.vertices.push(x, 0, z);
       this.normals.push(0, -1, 0); // Base normal points down
+      
+      // Texture coordinates for base perimeter
+      // Map the perimeter vertices to a circle in texture space
+      this.texCoords.push(0.5 + 0.5 * Math.cos(angle), 0.5 + 0.5 * Math.sin(angle));
     }
     
     // Connect the base triangles
@@ -96,10 +104,6 @@ export class MyPyramid extends CGFobject {
     this.initGLBuffers();
   }
   
-  /**
-   * Called when user interacts with GUI to change object's complexity.
-   * @param {integer} complexity - changes number of slices
-   */
   updateBuffers(complexity) {
     this.slices = 3 + Math.round(9 * complexity); // complexity varies 0-1, so slices varies 3-12
     // reinitialize buffers

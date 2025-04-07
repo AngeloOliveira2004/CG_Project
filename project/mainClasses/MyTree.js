@@ -2,14 +2,15 @@ import { CGFobject, CGFappearance, CGFtexture } from "../../lib/CGF.js";
 import { MyCylinder } from "../auxiliaryClasses/MyCylinder.js";
 import { MyPyramid } from "../auxiliaryClasses/MyPyramid.js";
 
-
 export class MyTree extends CGFobject {
   constructor(scene, {
     angle = 0, // Inclination in degrees
     axis = 'X', // Rotation axis: 'X' or 'Z'
     trunkRadius = 1, // Base radius of the trunk
     height = 10, // Total tree height
-    foliageColor = [0, 0.5, 0] // RGB color of foliage
+    foliageColor = [0, 0.5, 0], // RGB color of foliage
+    foliageMaterial,
+    trunkMaterial,
   } = {}) {
     
     super(scene);
@@ -23,24 +24,29 @@ export class MyTree extends CGFobject {
     // Calculate proportions with slight randomness for natural variation
     this.trunkHeight = 0.8 + Math.random() * 1.5; 
     this.foliageHeight = this.height - this.trunkHeight;
-    
+  
+    this.foliageMaterial = foliageMaterial;
+    this.trunkMaterial = trunkMaterial;
+
     this.initMaterials();
     this.initObjects();
   }
 
   initMaterials() {
-    // Enhanced trunk material with more natural wood colors
-    this.trunkMaterial = new CGFappearance(this.scene);
-    this.trunkMaterial.setAmbient(0.4, 0.3, 0.2, 1);
-    this.trunkMaterial.setDiffuse(0.6, 0.5, 0.4, 1);
-    this.trunkMaterial.setSpecular(0.1, 0.1, 0.1, 1);
-    this.trunkMaterial.setShininess(10);
+    // Apply trunk materials
+    if (this.trunkMaterial) {
+      // We can enhance the existing material properties
+      this.trunkMaterial.setAmbient(0.4, 0.3, 0.2, 1);
+      this.trunkMaterial.setDiffuse(0.6, 0.5, 0.4, 1);
+      this.trunkMaterial.setSpecular(0.1, 0.1, 0.1, 1);
+      this.trunkMaterial.setShininess(10);
+    }
 
-    // Enhanced foliage material with subtle color variations
-    this.foliageMaterial = new CGFappearance(this.scene);
+    // Apply foliage materials with color variation
+    
     const [r, g, b] = this.foliageColor;
-    // Add slight random variation to foliage color
     const colorVariation = 0.05;
+    
     this.foliageMaterial.setAmbient(
       r * (0.4 + Math.random() * colorVariation), 
       g * (0.4 + Math.random() * colorVariation), 
@@ -57,11 +63,10 @@ export class MyTree extends CGFobject {
     this.foliageMaterial.setShininess(15);
   }
 
+
   initObjects() {
-    // Use the correct height for the trunk
     this.trunk = new MyCylinder(this.scene, 16, 1, this.trunkHeight);
   
-    // Pyramids for foliage
     const numPyramids = Math.max(8, Math.floor(this.foliageHeight * 0.8));
     this.numPyramids = numPyramids;
     this.numSpheres = Math.max(4, Math.floor(this.foliageHeight * 0.2));
@@ -69,15 +74,8 @@ export class MyTree extends CGFobject {
     for (let i = 0; i < numPyramids; i++) {
       this.pyramids.push(new MyPyramid(this.scene, 6, 1));
     }
-  
   }
   
-
-  update(t) {
-    // Update time for subtle animation
-    this.time = t;
-  }
-
   display() {
     this.scene.pushMatrix();
     
@@ -90,6 +88,7 @@ export class MyTree extends CGFobject {
 
     // Draw trunk (cylinder)
     this.scene.pushMatrix();
+    
     this.trunkMaterial.apply();
     
     // Scale for radius and height of trunk
