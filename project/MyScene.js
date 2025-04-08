@@ -36,7 +36,7 @@ export class MyScene extends CGFscene {
     this.plane = new MyPlane(this, 64, 0, 20, 0, 20);
     this.sphere = new MySphere(this, 100, 32, 16); // radius is 100 , can adjust the slices and stacks later
     this.panorama = new MyPanorama(this, new CGFtexture(this, "textures/panorama4.jpg")); 
-    this.building = new MyBuilding(this, 10, 3, 2, new CGFtexture(this, "textures/windowTextures/window4.jpg") , [0.2, 0.5, 0.8, 1.0]); // width , height , windows per floor , window texture , color
+    this.building = new MyBuilding(this, 15, 3, 2, new CGFtexture(this, "textures/windowTextures/window2.jpg") , [0.2, 0.5, 0.8, 1.0]); // width , height , windows per floor , window texture , color
 
     this.leaveTexture = new CGFtexture(this, "textures/treeTextures/treeLeaves.jpg"); 
     this.leaveMaterial = new CGFappearance(this);
@@ -156,13 +156,14 @@ export class MyScene extends CGFscene {
     // this.popMatrix();
 
     this.pushMatrix();
-    this.scale(10, 10, 10);
+    this.scale(5, 5, 5);
+    this.translate(20, 0, 20);
     this.forest.display();
     this.popMatrix();
 
-    // this.pushMatrix();
-    // this.scale(10, 10, 10);
-    // this.building.display();
-    // this.popMatrix();
+    this.pushMatrix();
+    this.scale(10, 10, 10);
+    this.building.display();
+    this.popMatrix();
   }
 }
