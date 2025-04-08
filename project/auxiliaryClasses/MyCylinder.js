@@ -45,8 +45,8 @@ export class MyCylinder extends CGFobject {
         let c = (i + 1) * verticesPerStack + j;
         let d = c + 1;
         
-        this.indices.push(a, c, b);
-        this.indices.push(c, d, b);
+        this.indices.push(c, a, b);
+        this.indices.push(d, c, b);
       }
     }
     
