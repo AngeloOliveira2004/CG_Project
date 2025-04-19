@@ -1,21 +1,29 @@
-import { CGFobject, CGFappearance } from '../../lib/CGF.js';
+import { CGFobject, CGFappearance, CGFtexture} from '../../lib/CGF.js';
 import { MyUnitCube } from '../auxiliaryClasses/MyUnitCube.js';
 import { MyWindow } from './MyWindow.js';
 
 export class MyBuilding extends CGFobject {
-    constructor(scene, width, floors, windowsPerFloor, windowTexture, buildingColor) {
+    constructor(scene, width, floors, windowsPerFloor, windowTexture, doorTexture, signTexture,  buildingColor) {
         super(scene);
-        this.unitCube = new MyUnitCube(scene);
+        this.unitCube = new MyUnitCube(scene, buildingColor);
         this.width = width;
         this.floors = floors;
         this.windowsPerFloor = windowsPerFloor;
         this.windowTexture = windowTexture;
+        this.currentTexturePath = "textures/windowTextures/window1.jpg";
         this.buildingColor = buildingColor;
         this.window = new MyWindow(scene, 0.6, 0.6, windowTexture);
+        this.door = new MyWindow(scene, 0.6, 0.6, doorTexture);
+        this.sign = new MyWindow(scene, 1.5, 0.6, signTexture);
 
         // Appearance for the building color
         this.buildingAppearance = new CGFappearance(scene);
-        this.buildingAppearance.setAmbient(...buildingColor);
+        this.buildingAppearance.setAmbient(
+            this.buildingColor[0] * 0.3,
+            this.buildingColor[1] * 0.3,
+            this.buildingColor[2] * 0.3,
+            this.buildingColor[3]
+        );
         this.buildingAppearance.setDiffuse(...buildingColor);
         this.buildingAppearance.setSpecular(0.1, 0.1, 0.1, 1);
         this.buildingAppearance.setShininess(10);
@@ -33,6 +41,20 @@ export class MyBuilding extends CGFobject {
         this.scene.scale(moduleWidth, this.floors + 2, 5);
         this.buildingAppearance.apply();
         this.unitCube.display();
+        this.scene.popMatrix();
+
+        // Door (window with different texture)
+        this.scene.pushMatrix();
+        this.scene.translate(0, 0.4, 2.51); // Adjust position for the door
+        this.scene.scale(1, 1.5, 0.1); // Scale the door to fit the window size
+        this.door.display();
+        this.scene.popMatrix();
+
+        // Sign
+        this.scene.pushMatrix();
+        this.scene.translate(0, 1.2, 2.51); // Adjust position for the sign
+        this.scene.scale(1, 1, 0.1); // Scale the sign to fit the window size
+        this.sign.display();
         this.scene.popMatrix();
 
         // Right module
@@ -76,4 +98,35 @@ export class MyBuilding extends CGFobject {
             }
         }
     }
+
+    updateBuilding(controls) {
+        this.width = controls.buildingWidth;
+        this.floors = controls.floors;
+        this.windowsPerFloor = controls.windowsPerFloor;
+    }
+
+    updateBuildingColor(controls) {
+        // Update the building color
+        let newWindowTexturePath = this.extractWindowTexture(controls.windowTexture);
+        if (this.currentTexturePath != newWindowTexturePath) {
+            this.windowTexture = new CGFtexture(this.scene, newWindowTexturePath);
+            this.currentTexturePath = newWindowTexturePath;
+            this.window.updateTexture(this.windowTexture);
+        }
+
+        this.unitCube.updateColor(controls.buildingColor);
+        this.buildingColor = controls.buildingColor;
+    }
+
+    extractWindowTexture(textureName){
+        switch(textureName){
+            case 'Window 1':
+                return 'textures/windowTextures/window1.jpg';
+            case 'Window 2':
+                return 'textures/windowTextures/window2.jpg';
+            case 'Window 3':
+                return 'textures/windowTextures/window3.jpg';
+        }
+    }
+    
 }

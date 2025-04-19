@@ -55,4 +55,11 @@ export class MyWindow extends CGFobject {
         this.primitiveType = this.scene.gl.TRIANGLES;
         this.initGLBuffers();
     }
+
+    updateTexture(newTexture){
+        this.texture = newTexture;
+        this.windowMaterial.setTexture(this.texture);
+        this.windowMaterial.setTextureWrap('WRAP', 'WRAP');
+        this.windowMaterial.apply();
+    }
 }

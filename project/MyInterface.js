@@ -17,6 +17,30 @@ export class MyInterface extends CGFinterface {
         // https://github.com/dataarts/dat.gui/blob/master/API.md
         this.gui = new dat.GUI();
 
+        const buildingFolder = this.gui.addFolder('🏢 Building Settings');
+        buildingFolder.open(); // Optional: start with it open
+
+        this.scene.controls = {
+            buildingWidth: 15,      // Initial value for building width
+            floors: 3,              // Initial number of floors
+            windowsPerFloor: 4,     // Initial number of windows per floor
+            windowTexture: "textures/windowTextures/window2.jpg", // Initial window texture
+            buildingColor: [0.92, 0.90, 0.87, 0.1], // Initial building color
+        };
+
+        buildingFolder.add(this.scene.controls, 'buildingWidth', 5, 30).step(1).name('Building Width').onChange(this.scene.onBuildingPropertyChanged.bind(this.scene));
+        buildingFolder.add(this.scene.controls, 'floors', 1, 10).step(1).name('Number of Floors').onChange(this.scene.onBuildingPropertyChanged.bind(this.scene));
+        buildingFolder.add(this.scene.controls, 'windowsPerFloor', 1, 10).step(1).name('Windows Per Floor').onChange(this.scene.onBuildingPropertyChanged.bind(this.scene));
+
+        const textures = [
+            "Window 1",
+            "Window 2",
+            "Window 3"
+        ];
+
+        buildingFolder.add(this.scene.controls, 'windowTexture', textures).name('Window Texture').onChange(this.scene.onBuildingTextureColorChange.bind(this.scene));
+        buildingFolder.addColor(this.scene.controls, 'buildingColor').name('Building Color').onChange(this.scene.onBuildingTextureColorChange.bind(this.scene));
+
         this.initKeys();
 
         return true;

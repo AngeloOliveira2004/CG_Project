@@ -1,148 +1,61 @@
-import { CGFobject , CGFappearance} from '../../lib/CGF.js';
+import { CGFobject, CGFappearance } from '../../lib/CGF.js';
 import { MyQuad } from './MyQuad.js';
 
-/**
- * MyUnitCube
- * @constructor
- * @param scene - Reference to MyScene object
- */
 export class MyUnitCube extends CGFobject {
-    constructor(scene , texture1 , texture2 , texture3 , texture4 , texture5 , texture6) {
+    constructor(scene, color) {
         super(scene);
-
-        this.initMaterials(texture1 , texture2 , texture3 , texture4 , texture5 , texture6);
-        this.initBuffers(scene);   
+        this.color = color;
+        this.initMaterial();
+        this.initFaces(scene);
     }
 
-    initBuffers(scene){
-        this.faceFront = new MyQuad(scene);
-        this.faceBack = new MyQuad(scene);
-        this.faceLeft = new MyQuad(scene);
-        this.faceRight = new MyQuad(scene);
-        this.faceTop = new MyQuad(scene);
-        this.faceBottom = new MyQuad(scene);
+    initMaterial() {
+        const [r, g, b, a] = this.color;
+        this.material = new CGFappearance(this.scene);
+        this.material.setAmbient(r * 0.2, g * 0.2, b * 0.2, a);
+        this.material.setDiffuse(r, g, b, a);
+        this.material.setSpecular(0.1, 0.1, 0.1, 1.0);
+        this.material.setShininess(10);
     }
 
-
-    initMaterials(texture1 , texture2 , texture3 , texture4 , texture5 , texture6) {
-        this.material1 = new CGFappearance(this.scene);
-        this.material1.setAmbient(0.1, 0.1, 0.1, 1);
-        this.material1.setDiffuse(0.9, 0.9, 0.9, 1);
-        this.material1.setSpecular(0.1, 0.1, 0.1, 1);
-        this.material1.setShininess(10.0);
-        this.material1.setTexture(texture1);
-        this.material1.setTextureWrap('REPEAT', 'REPEAT');
-        
-        this.material2 = new CGFappearance(this.scene);
-        this.material2.setAmbient(0.1, 0.1, 0.1, 1);
-        this.material2.setDiffuse(0.9, 0.9, 0.9, 1);
-        this.material2.setSpecular(0.1, 0.1, 0.1, 1);
-        this.material2.setShininess(10.0);
-        this.material2.setTexture(texture2);
-        this.material2.setTextureWrap('REPEAT', 'REPEAT');
-        
-        this.material3 = new CGFappearance(this.scene);
-        this.material3.setAmbient(0.1, 0.1, 0.1, 1);
-        this.material3.setDiffuse(0.9, 0.9, 0.9, 1);
-        this.material3.setSpecular(0.1, 0.1, 0.1, 1);
-        this.material3.setShininess(10.0);
-        this.material3.setTexture(texture3);
-        this.material3.setTextureWrap('REPEAT', 'REPEAT');
-        
-
-        this.material4 = new CGFappearance(this.scene);
-        this.material4.setAmbient(0.1, 0.1, 0.1, 1);
-        this.material4.setDiffuse(0.9, 0.9, 0.9, 1);
-        this.material4.setSpecular(0.1, 0.1, 0.1, 1);
-        this.material4.setShininess(10.0);
-        this.material4.setTexture(texture4);
-        this.material4.setTextureWrap('REPEAT', 'REPEAT');
-        
-
-        this.material5 = new CGFappearance(this.scene);
-        this.material5.setAmbient(0.1, 0.1, 0.1, 1);
-        this.material5.setDiffuse(0.9, 0.9, 0.9, 1);
-        this.material5.setSpecular(0.1, 0.1, 0.1, 1);
-        this.material5.setShininess(10.0);
-        this.material5.setTexture(texture5);
-        this.material5.setTextureWrap('REPEAT', 'REPEAT');
-
-        this.material6 = new CGFappearance(this.scene);
-        this.material6.setAmbient(0.1, 0.1, 0.1, 1);
-        this.material6.setDiffuse(0.9, 0.9, 0.9, 1);
-        this.material6.setSpecular(0.1, 0.1, 0.1, 1);
-        this.material6.setShininess(10.0);
-        this.material6.setTexture(texture6);
-        this.material6.setTextureWrap('REPEAT', 'REPEAT');
+    initFaces(scene) {
+        this.faces = [
+            { quad: new MyQuad(scene), translate: [0, 0, 0.5], rotate: [] },                         // Front Face
+            { quad: new MyQuad(scene), translate: [0, 0, -0.5], rotate: [Math.PI, 0, 1, 0] },        // Back Face
+            { quad: new MyQuad(scene), translate: [-0.5, 0, 0], rotate: [-Math.PI / 2, 0, 1, 0] },   // Left Face
+            { quad: new MyQuad(scene), translate: [0.5, 0, 0], rotate: [Math.PI / 2, 0, 1, 0] },     // Right Face
+            { quad: new MyQuad(scene), translate: [0, 0.5, 0], rotate: [-Math.PI / 2, 1, 0, 0] },    // Top Face
+            { quad: new MyQuad(scene), translate: [0, -0.5, 0], rotate: [Math.PI / 2, 1, 0, 0] }     // Bottom Face
+        ];
     }
 
     display() {
-        
-        this.scene.pushMatrix();
-        
-        // Front face
-        this.scene.translate(0, 0, 0.5);
-        this.material2.apply();
-        this.scene.gl.texParameteri(this.scene.gl.TEXTURE_2D, this.scene.gl.TEXTURE_MAG_FILTER, this.scene.gl.NEAREST);
+        this.material.apply();
 
-        this.faceFront.display();
-        
-        
-        // Back face
-        this.scene.popMatrix();
-        this.scene.pushMatrix();
-        this.scene.translate(0, 0, -0.5);
-        this.scene.rotate(Math.PI, 0, 1, 0);
-        this.material2.apply();
-        this.scene.gl.texParameteri(this.scene.gl.TEXTURE_2D, this.scene.gl.TEXTURE_MAG_FILTER, this.scene.gl.NEAREST);
+        for (const { quad, translate, rotate } of this.faces) {
+            this.scene.pushMatrix();
+            this.scene.translate(...translate);
+            if (rotate.length > 0) {
+                this.scene.rotate(...rotate);
+            }
+            quad.display();
+            this.scene.popMatrix();
+        }
+    }
 
-        this.faceBack.display();
-        
+    updateColor(newColor){
+        // Normalize colors, since the interface gives colors from 0-255 , instead of 0-1 , so we should normalize them
+        const color = newColor;
+        let new_r = color[0] > 1 ? color[0] / 255 : color[0];
+        let new_g = color[1] > 1 ? color[1] / 255 : color[1];
+        let new_b = color[2] > 1 ? color[2] / 255 : color[2];
+        let new_a = color[3];
 
-        
-        // Left face
-        this.scene.popMatrix();
-        this.scene.pushMatrix();
-        this.scene.translate(-0.5, 0, 0);
-        this.scene.rotate(-Math.PI / 2, 0, 1, 0);
-        this.material2.apply();
-        this.scene.gl.texParameteri(this.scene.gl.TEXTURE_2D, this.scene.gl.TEXTURE_MAG_FILTER, this.scene.gl.NEAREST);
+        this.color = [new_r, new_g, new_b, new_a];
 
-        this.faceLeft.display();
-        
-        
-        // Right face
-        this.scene.popMatrix();
-        this.scene.pushMatrix();
-        this.scene.translate(0.5, 0, 0);
-        this.scene.rotate(Math.PI / 2, 0, 1, 0);
-        this.material2.apply();
-        this.scene.gl.texParameteri(this.scene.gl.TEXTURE_2D, this.scene.gl.TEXTURE_MAG_FILTER, this.scene.gl.NEAREST);
-
-        this.faceRight.display();
-        
-        
-        // Top face
-        this.scene.popMatrix();
-        this.scene.pushMatrix();
-        this.scene.translate(0, 0.5, 0);
-        this.scene.rotate(-Math.PI / 2, 1, 0, 0);
-        this.material1.apply();
-        this.scene.gl.texParameteri(this.scene.gl.TEXTURE_2D, this.scene.gl.TEXTURE_MAG_FILTER, this.scene.gl.NEAREST);
-
-        this.faceTop.display();
-
-        // Bottom face
-        this.scene.popMatrix();
-        this.scene.pushMatrix();
-        this.scene.translate(0, -0.5, 0);
-        this.scene.rotate(Math.PI / 2, 1, 0, 0);
-        this.material6.apply();
-        this.scene.gl.texParameteri(this.scene.gl.TEXTURE_2D, this.scene.gl.TEXTURE_MAG_FILTER, this.scene.gl.NEAREST);
-
-        this.faceBottom.display();
-        
-        
-        this.scene.popMatrix();
+        this.material.setAmbient(new_r * 0.2, new_g * 0.2, new_b * 0.2, new_a);
+        this.material.setDiffuse(new_r, new_g, new_b, new_a);
+        this.material.setSpecular(0.1, 0.1, 0.1, 1.0);
+        this.material.setShininess(10);
     }
 }
