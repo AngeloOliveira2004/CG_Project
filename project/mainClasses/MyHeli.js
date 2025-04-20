@@ -1,6 +1,5 @@
 import { CGFobject, CGFappearance, CGFtexture} from '../../lib/CGF.js';
 import { MyUnitCube } from "../auxiliaryClasses/MyUnitCube.js";
-import { MyPyramid } from "../auxiliaryClasses/MyPyramid.js";
 import { MyCylinder } from "../auxiliaryClasses/MyCylinder.js";
 import { MySphere } from "./MySphere.js";
 
@@ -8,6 +7,8 @@ export class MyHeli extends CGFobject {
     constructor(scene, color) {
         super(scene);
         this.color = color || [0.8, 0.2, 0.2, 1];
+        this.texture = new CGFtexture(scene, "textures/helicopterTexture/helicopter.png");
+
         const [r, g, b, a] = this.color;
         this.helicopterApperance = new CGFappearance(this.scene);
         this.helicopterApperance.setAmbient(r * 0.2, g * 0.2, b * 0.2, a);
@@ -15,25 +16,31 @@ export class MyHeli extends CGFobject {
         this.helicopterApperance.setSpecular(0.1, 0.1, 0.1, 1.0);
         this.helicopterApperance.setShininess(10);
 
-        this.secondaryColor = [0.8, 0.2, 0.2, 1];
+        // Create the appearance with texture
+        this.helicopterTexture = new CGFappearance(scene);
+        this.helicopterTexture.setTexture(this.texture);
+        this.helicopterTexture.setTextureWrap('REPEAT', 'REPEAT');
+
+        this.secondaryColor = [0.4, 0.1, 0, 1];
 
         // Hull components
         this.body = new MySphere(scene, 10, 16, 8);
         this.skid = new MyCylinder(scene, 50, 8, 20);
-        this.tail = new MyUnitCube(scene, this.color); //Used for tail and helices
-        this.helices = new MyUnitCube(scene, this.secondaryColor); //Used for tail and helices
+        this.tail = new MyUnitCube(scene, this.secondaryColor); //Used for tail
+        this.helices = new MyUnitCube(scene, this.color); //Used for helices
 
     }
 
     display() {
 
-        this.helicopterApperance.apply();
-
         // Main body (ellipsoid)
         this.scene.pushMatrix();
         this.scene.scale(1, 1, 2); // Ellipsoid shape
+        this.helicopterTexture.apply();
         this.body.display();
         this.scene.popMatrix();
+
+        this.helicopterApperance.apply();
 
         // Skid 1
         this.scene.pushMatrix();
@@ -126,7 +133,5 @@ export class MyHeli extends CGFobject {
         this.scene.translate(-2, -1.7, -25);
         this.helices.display();
         this.scene.popMatrix();
-
-
     }
 }
