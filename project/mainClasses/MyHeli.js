@@ -68,17 +68,19 @@ export class MyHeli extends CGFobject {
 
         // Tail 1
         this.scene.pushMatrix();
-        this.scene.scale(2,5,15);
+        this.scene.scale(2,5,13);
         this.scene.translate(0, 0, -1.6);
         this.tail.display();
         this.scene.popMatrix();
 
         // Tail 2
         this.scene.pushMatrix();
-        this.scene.scale(2,5,15);
-        this.scene.translate(0, 0, -1.6);
+        this.scene.rotate(Math.PI / 4, 1, 0, 0); // Rotate to align the tail properly
+        this.scene.scale(2,5,12);
+        this.scene.translate(0, -3.3, -1.8);
         this.tail.display();
         this.scene.popMatrix();
+
 
 
 
