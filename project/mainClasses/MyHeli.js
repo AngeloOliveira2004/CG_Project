@@ -5,15 +5,27 @@ import { MyCylinder } from "../auxiliaryClasses/MyCylinder.js";
 import { MySphere } from "./MySphere.js";
 
 export class MyHeli extends CGFobject {
-    constructor(scene) {
+    constructor(scene, color) {
         super(scene);
+        this.color = color || [0.8, 0.2, 0.2, 1];
+        const [r, g, b, a] = this.color;
+        this.helicopterApperance = new CGFappearance(this.scene);
+        this.helicopterApperance.setAmbient(r * 0.2, g * 0.2, b * 0.2, a);
+        this.helicopterApperance.setDiffuse(r, g, b, a);
+        this.helicopterApperance.setSpecular(0.1, 0.1, 0.1, 1.0);
+        this.helicopterApperance.setShininess(10);
+
         // Hull components
         this.body = new MySphere(scene, 10, 16, 8);
         this.skid = new MyCylinder(scene, 50, 8, 20);
-        this.tail = new MyUnitCube(scene, [0.2,0.2,0.2,1]);
+        this.tail = new MyUnitCube(scene, this.color); //Used for tail and helices
+
     }
 
     display() {
+
+        this.helicopterApperance.apply();
+
         // Main body (ellipsoid)
         this.scene.pushMatrix();
         this.scene.scale(1, 1, 2); // Ellipsoid shape
@@ -81,11 +93,36 @@ export class MyHeli extends CGFobject {
         this.tail.display();
         this.scene.popMatrix();
 
+        // Helice 1
+        this.scene.pushMatrix();
+        this.scene.translate(0, 10.2, 0);
+        this.scene.scale(2,0.4,30);
+        this.tail.display();
+        this.scene.popMatrix();
 
+        // Helice 2
+        this.scene.pushMatrix();
+        this.scene.translate(0, 10.4, 0);
+        this.scene.rotate(Math.PI/2, 0, 1, 0);
+        this.scene.scale(2,0.4,30);
+        this.tail.display();
+        this.scene.popMatrix();
 
+        // Helice 3
+        // this.scene.pushMatrix();
+        // this.scene.rotate(Math.PI / 4, 1, 0, 0); // Rotate to align the tail properly
+        // this.scene.scale(2,5,5);
+        // this.scene.translate(0, -3.3, -1.8);
+        // this.tail.display();
+        // this.scene.popMatrix();
 
-
-
+        // Helice 4
+        // this.scene.pushMatrix();
+        // this.scene.rotate(-Math.PI / 4, 1, 0, 0); // Rotate to align the tail properly
+        // this.scene.scale(2,5,5);
+        // this.scene.translate(0, -3.3, -1.8);
+        // this.tail.display();
+        // this.scene.popMatrix();
 
     }
 }

@@ -38,7 +38,7 @@ export class MyScene extends CGFscene {
     this.sphere = new MySphere(this, 100, 32, 16); // radius is 100 , can adjust the slices and stacks later
     this.panorama = new MyPanorama(this, new CGFtexture(this, "textures/panorama4.jpg")); 
     this.building = new MyBuilding(this, 15, 3, 4, new CGFtexture(this, "textures/windowTextures/window2.jpg"), new CGFtexture(this, "textures/doorTexture/door.jpg") , new CGFtexture(this, "textures/signTexture/bombeiros.png") , [0.92, 0.90, 0.87, 0.1]); // width , height , windows per floor , window texture , color
-    this.helicopter = new MyHeli(this); // Helicopter object
+    this.helicopter = new MyHeli(this, [0.2, 0.2, 0.2, 0.2]); // Helicopter object
 
     this.leaveTexture = new CGFtexture(this, "textures/treeTextures/treeLeaves.jpg"); 
     this.leaveMaterial = new CGFappearance(this);
@@ -145,9 +145,6 @@ export class MyScene extends CGFscene {
     this.rotate(-Math.PI / 2, 1, 0, 0);
     this.plane.display();
     this.popMatrix();
-
-
-    
 
     // In the display method before rendering panorama
     this.gl.disable(this.gl.CULL_FACE);
