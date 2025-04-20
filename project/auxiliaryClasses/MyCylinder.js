@@ -76,8 +76,8 @@ export class MyCylinder extends CGFobject {
     for (let i = 0; i < this.slices; i++) {
       this.indices.push(
         topCenterIndex,
-        topRimStart + i,
-        topRimStart + i + 1
+        topRimStart + i + 1,
+        topRimStart + i
       );
     }
     
@@ -107,8 +107,8 @@ export class MyCylinder extends CGFobject {
     for (let i = 0; i < this.slices; i++) {
       this.indices.push(
         bottomCenterIndex,
-        bottomRimStart + i + 1,
-        bottomRimStart + i
+        bottomRimStart + i,
+        bottomRimStart + i + 1
       );
     }
     
