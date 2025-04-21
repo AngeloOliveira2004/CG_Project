@@ -3,7 +3,7 @@ import { MyUnitCube } from '../auxiliaryClasses/MyUnitCube.js';
 import { MyWindow } from './MyWindow.js';
 
 export class MyBuilding extends CGFobject {
-    constructor(scene, width, floors, windowsPerFloor, windowTexture, doorTexture, signTexture,  buildingColor) {
+    constructor(scene, width, floors, windowsPerFloor, windowTexture, doorTexture, signTexture, heliportTexture, buildingColor) {
         super(scene);
         this.unitCube = new MyUnitCube(scene, buildingColor);
         this.width = width;
@@ -15,6 +15,7 @@ export class MyBuilding extends CGFobject {
         this.window = new MyWindow(scene, 0.6, 0.6, windowTexture);
         this.door = new MyWindow(scene, 0.6, 0.6, doorTexture);
         this.sign = new MyWindow(scene, 1.5, 0.6, signTexture);
+        this.heliport = new MyWindow(scene, 0.6, 0.6, heliportTexture);
 
         // Appearance for the building color
         this.buildingAppearance = new CGFappearance(scene);
@@ -73,6 +74,16 @@ export class MyBuilding extends CGFobject {
                 this.scene.popMatrix();
             }
         }
+
+        // Heliport
+        this.scene.pushMatrix();
+        this.scene.translate(0, this.floors + 2.01, 0);
+        this.scene.rotate(-Math.PI / 2, 1, 0, 0);
+        this.scene.scale(5, 5, 0.1);
+        this.heliport.display();
+        this.scene.popMatrix();
+
+
         
     }
 
