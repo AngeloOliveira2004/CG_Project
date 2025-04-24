@@ -33,6 +33,11 @@ export class MyHeli extends CGFobject {
         this.y = y || 0;
         this.z = z || 0;
 
+        this.position = { x: x || 0, y: y || 0, z: z || 0 };
+        this.orientation = 0;
+        this.velocity = { x: 0, y: 0, z: 0 };
+
+
     }
 
     display() {
