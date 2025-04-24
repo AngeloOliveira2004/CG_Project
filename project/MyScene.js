@@ -38,7 +38,7 @@ export class MyScene extends CGFscene {
     this.sphere = new MySphere(this, 100, 32, 16); // radius is 100 , can adjust the slices and stacks later
     this.panorama = new MyPanorama(this, new CGFtexture(this, "textures/panorama4.jpg")); 
     this.building = new MyBuilding(this, 15, 3, 4, new CGFtexture(this, "textures/windowTextures/window2.jpg"), new CGFtexture(this, "textures/doorTexture/door.jpg") , new CGFtexture(this, "textures/signTexture/bombeiros.png") , new CGFtexture(this, "textures/helicopterTexture/heliport.jpg") , [0.92, 0.90, 0.87, 0.1]); // width , height , windows per floor , window texture , color
-    this.helicopter = new MyHeli(this, [0.2, 0.2, 0.2, 0.2]); // Helicopter object
+    this.helicopter = new MyHeli(this, [0.2, 0.2, 0.2, 0.2], 0, 0, 0); // Helicopter object
 
     this.leaveTexture = new CGFtexture(this, "textures/treeTextures/treeLeaves.jpg"); 
     this.leaveMaterial = new CGFappearance(this);
@@ -159,14 +159,17 @@ export class MyScene extends CGFscene {
 
     // Draw the building
     this.pushMatrix();
-    this.scale(10, 10, 10);
-    this.translate(0, 0, -5);
+    let scaleBuilding = 10;
+    let translationBuilding = -5;
+    this.scale(scaleBuilding, scaleBuilding, scaleBuilding);
+    this.translate(0, 0, translationBuilding);
     this.building.display();
     this.popMatrix();
 
     // Draw the helicopter
     this.pushMatrix();
-    this.translate(0, 20, 50);
+    let helicopterHeight = this.building.getCurrentBuildingHeight();
+    this.translate(0, helicopterHeight*10, scaleBuilding*translationBuilding);
     this.helicopter.display();
     this.popMatrix();
 

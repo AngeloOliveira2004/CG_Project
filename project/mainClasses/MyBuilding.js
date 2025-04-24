@@ -30,6 +30,10 @@ export class MyBuilding extends CGFobject {
         this.buildingAppearance.setShininess(10);
     }
 
+    getCurrentBuildingHeight() {
+        return this.floors + 2;
+    }
+
     display() {
         const moduleWidth = this.width / 3;
 

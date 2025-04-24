@@ -4,7 +4,7 @@ import { MyCylinder } from "../auxiliaryClasses/MyCylinder.js";
 import { MySphere } from "./MySphere.js";
 
 export class MyHeli extends CGFobject {
-    constructor(scene, color) {
+    constructor(scene, color , x , y , z) {
         super(scene);
         this.color = color || [0.8, 0.2, 0.2, 1];
         this.texture = new CGFtexture(scene, "textures/helicopterTexture/helicopter.png");
@@ -29,9 +29,16 @@ export class MyHeli extends CGFobject {
         this.tail = new MyUnitCube(scene, this.secondaryColor); //Used for tail
         this.helices = new MyUnitCube(scene, this.color); //Used for helices
 
+        this.x = x || 0;
+        this.y = y || 0;
+        this.z = z || 0;
+
     }
 
     display() {
+
+        this.scene.pushMatrix();
+        this.scene.translate(this.x, this.y+13, this.z); // Position the helicopter , in the spot where is alligned with the axis
 
         // Main body (ellipsoid)
         this.scene.pushMatrix();
@@ -103,16 +110,24 @@ export class MyHeli extends CGFobject {
         this.tail.display();
         this.scene.popMatrix();
 
+        // Helice Holder
+        this.scene.pushMatrix();
+        this.scene.rotate(Math.PI , 1, 0, 0); // Rotate to align the tail properly
+        this.scene.scale(0.4,0.4,0.4);
+        this.scene.translate(0, -40, 0.4);
+        this.skid.display();
+        this.scene.popMatrix();
+
         // Helice 1
         this.scene.pushMatrix();
-        this.scene.translate(0, 10.2, 0);
+        this.scene.translate(0, 12.2, 0);
         this.scene.scale(2,0.4,30);
         this.helices.display();
         this.scene.popMatrix();
 
         // Helice 2
         this.scene.pushMatrix();
-        this.scene.translate(0, 10.4, 0);
+        this.scene.translate(0, 13.2, 0);
         this.scene.rotate(Math.PI/2, 0, 1, 0);
         this.scene.scale(2,0.4,30);
         this.helices.display();
@@ -133,5 +148,7 @@ export class MyHeli extends CGFobject {
         this.scene.translate(-2, -1.7, -25);
         this.helices.display();
         this.scene.popMatrix();
+
+        this.scene.popMatrix(); // Pop the helicopter matrix
     }
 }
