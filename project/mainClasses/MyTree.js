@@ -3,8 +3,6 @@ import { MyCylinder } from "../auxiliaryClasses/MyCylinder.js";
 import { MyPyramid } from "../auxiliaryClasses/MyPyramid.js";
 import { MyFire } from "../mainClasses/MyFire.js";
 
-
-
 export class MyTree extends CGFobject {
   constructor(scene, {
     angle = 0, // Inclination in degrees
@@ -24,6 +22,8 @@ export class MyTree extends CGFobject {
     this.height = height;
     this.foliageColor = foliageColor;
     this.time = 0;
+    this.lastUpdateTime = 0;
+    this.updateInterval = 1000; // Only update fire properties every 1000ms
 
     // Calculate proportions with slight randomness for natural variation
     this.trunkHeight = 0.8 + Math.random() * 1.5; 
@@ -92,6 +92,8 @@ export class MyTree extends CGFobject {
   }
 
   initFireInstances() {
+    this.fireInstances = []; // Clear existing instances
+    
     for (let i = 0; i < this.numFireTriangles; i++) {
       // Determine if this fire should be on the trunk or foliage
       const onTrunk = Math.random() < 0.4; // 40% on trunk, 60% on foliage
@@ -133,7 +135,10 @@ export class MyTree extends CGFobject {
       rotZ: rotZ,
       scale: scale,
       textureIndex: textureIndex,
-      onTrunk: true
+      onTrunk: true,
+      // Add slight animation offsets that will be used in the display
+      animPhase: Math.random() * Math.PI * 2,
+      animSpeed: 0.5 + Math.random() * 0.5
     });
   }
 
@@ -173,7 +178,10 @@ export class MyTree extends CGFobject {
       rotZ: rotZ,
       scale: scale,
       textureIndex: textureIndex,
-      onTrunk: false
+      onTrunk: false,
+      // Add slight animation offsets
+      animPhase: Math.random() * Math.PI * 2,
+      animSpeed: 0.3 + Math.random() * 0.4
     });
   }
   
@@ -243,25 +251,33 @@ export class MyTree extends CGFobject {
       this.scene.popMatrix();
     }
     
-    // Draw fire triangles directly within the tree display method
+    // Draw fire triangles - now with smooth animation applied in display
     if (this.isOnFire && this.fire) {
       for (const fireInstance of this.fireInstances) {
         this.scene.pushMatrix();
         
-        // Position the fire
-        if(fireInstance.yOffset - 5 > 0){
-          this.scene.translate(fireInstance.xOffset, fireInstance.yOffset-3.5, fireInstance.zOffset);  
-        }else{
-          this.scene.translate(fireInstance.xOffset, fireInstance.yOffset, fireInstance.zOffset);  
+        // Position the fire with subtle animation
+        const xAnim = Math.sin(this.time * 0.002 + fireInstance.animPhase) * 0.05;
+        const yAnim = Math.sin(this.time * 0.001 + fireInstance.animPhase) * 0.08;
+        
+        // Apply position with slight animation
+        let yOffset = fireInstance.yOffset;
+        if(yOffset - 5 > 0) {
+          yOffset -= 3.5; // Apply the same offset as in the original
         }
-
         
-        // Apply random rotations for variation
-        this.scene.rotate(fireInstance.rotX, 1, 0, 0);
-        this.scene.rotate(fireInstance.rotY, 0, 1, 0);
-        this.scene.rotate(fireInstance.rotZ, 0, 0, 1);
+        this.scene.translate(
+          fireInstance.xOffset + xAnim, 
+          yOffset + yAnim, 
+          fireInstance.zOffset
+        );
         
-        this.scene.scale(1.5,1.5,1.5);
+        // Apply rotations with subtle animation for flickering effect
+        this.scene.rotate(fireInstance.rotX + Math.sin(this.time * 0.003 + fireInstance.animPhase) * 0.1, 1, 0, 0);
+        this.scene.rotate(fireInstance.rotY + Math.sin(this.time * 0.002 + fireInstance.animPhase) * 0.05, 0, 1, 0);
+        this.scene.rotate(fireInstance.rotZ + Math.sin(this.time * 0.004 + fireInstance.animPhase) * 0.1, 0, 0, 1);
+        
+        this.scene.scale(1.5, 1.5, 1.5);
         
         // Display the fire triangle with the selected texture
         const material = this.fireTextures[fireInstance.textureIndex];
@@ -276,6 +292,6 @@ export class MyTree extends CGFobject {
   
   // Update method for animations
   update(t) {
-    this.time = t;
+    
   }
 }
