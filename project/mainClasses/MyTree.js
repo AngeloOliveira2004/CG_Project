@@ -3,6 +3,8 @@ import { MyCylinder } from "../auxiliaryClasses/MyCylinder.js";
 import { MyPyramid } from "../auxiliaryClasses/MyPyramid.js";
 import { MyFire } from "../mainClasses/MyFire.js";
 
+
+
 export class MyTree extends CGFobject {
   constructor(scene, {
     angle = 0, // Inclination in degrees
@@ -29,13 +31,16 @@ export class MyTree extends CGFobject {
   
     this.foliageMaterial = foliageMaterial;
     this.trunkMaterial = trunkMaterial;
+    this.fireTextures = fireTextures;
 
     this.isOnFire = Math.random() < 0.5; // Randomly set fire state
 
     if (this.isOnFire) {
-      this.fireObject = new MyFire(this.scene, 5, 2.0, fireTextures);
-      
-      // Initialize fire instances
+      this.fire = new MyFire(this.scene, fireTextures);
+      // Setup simplified fire parameters
+      // Number of triangles to draw for the fire effect
+      this.numFireTriangles = 20 + Math.floor(Math.random() * 10);
+      // Initialize fire placements
       this.fireInstances = [];
       this.initFireInstances();
     }
@@ -87,102 +92,87 @@ export class MyTree extends CGFobject {
   }
 
   initFireInstances() {
-    const fireLevels = 8; // More fire instances for better distribution
-    const attachToFoliage = true; // Always attach some to foliage
-    
-    // Add fires to both trunk and foliage with proper distribution
-    for (let i = 0; i < fireLevels; i++) {
-      // Determine vertical position relative to tree height
-      const heightRatio = i / (fireLevels - 1); // 0 to 1
+    for (let i = 0; i < this.numFireTriangles; i++) {
+      // Determine if this fire should be on the trunk or foliage
+      const onTrunk = Math.random() < 0.4; // 40% on trunk, 60% on foliage
       
-      if (heightRatio < 0.4) {
-        // Lower 40% of tree - place on trunk
-        this.addTrunkFire(heightRatio);
+      if (onTrunk) {
+        this.addTrunkFire();
       } else {
-        // Upper 60% of tree - place on foliage
-        this.addFoliageFire(heightRatio);
+        this.addFoliageFire();
       }
     }
   }
 
-  addTrunkFire(heightRatio) {
-    // Calculate position on trunk based on height ratio
+  addTrunkFire() {
+    // Calculate position on trunk
+    const heightRatio = Math.random(); // 0 to 1
     const yPos = heightRatio * this.trunkHeight;
-    const angleAround = Math.random() * 2 * Math.PI; // position around the trunk
+    const angleAround = Math.random() * Math.PI * 2; // 0 to 2π
     
-    // Calculate normal vector - for a cylinder, normal points outward from center
-    const normalX = Math.cos(angleAround);
-    const normalZ = Math.sin(angleAround);
+    const xPos = Math.cos(angleAround) * this.trunkRadius * 1.05; // Slightly offset from surface
+    const zPos = Math.sin(angleAround) * this.trunkRadius * 1.05;
     
-    // Position slightly outside the trunk surface
-    const xPos = normalX * this.trunkRadius * 1.01; // Slightly offset from surface
-    const zPos = normalZ * this.trunkRadius * 1.01;
+    // Random rotation angles for more natural look
+    const rotX = Math.random() * Math.PI * 0.5;
+    const rotY = Math.random() * Math.PI * 2;
+    const rotZ = Math.random() * Math.PI * 0.5;
     
-    // Fire scale based on position
+    // Random scale for variation
     const scale = 0.3 + Math.random() * 0.2;
+    
+    // Random texture from available fire textures
+    const textureIndex = Math.floor(Math.random() * this.fireTextures.length);
     
     this.fireInstances.push({
       xOffset: xPos,
       yOffset: yPos,
       zOffset: zPos,
+      rotX: rotX,
+      rotY: rotY,
+      rotZ: rotZ,
       scale: scale,
-      // Store normal vector for orientation
-      normalX: normalX,
-      normalY: 0,  // No Y component in the normal for trunk sides
-      normalZ: normalZ,
+      textureIndex: textureIndex,
       onTrunk: true
     });
   }
 
-  addFoliageFire(heightRatio) {
-    // Map height ratio (0.4-1.0) to foliage position (0-1)
-    const foliageHeightRatio = (heightRatio - 0.4) / 0.6;
+  addFoliageFire() {
+    // Choose a random position within foliage
+    const foliageHeightRatio = Math.random();
     
-    // Choose a pyramid based on height
-    const pyramidIndex = Math.floor(foliageHeightRatio * this.numPyramids);
-    const clampedPyramidIndex = Math.min(pyramidIndex, this.numPyramids - 1);
+    // Calculate vertical position
+    const yPos = this.trunkHeight + (foliageHeightRatio * this.foliageHeight);
     
-    // Calculate pyramid properties
-    const maxPyramidRadius = this.trunkRadius * 2.5;
-    const pyramidOverlap = 0.3;
-    const pyramidHeight = this.foliageHeight * 0.7 / (this.numPyramids * (1 - pyramidOverlap));
-    const sizeRatio = 1 - (clampedPyramidIndex / this.numPyramids) * 0.6;
-    const pyramidRadius = maxPyramidRadius * sizeRatio;
+    // Choose a random position around the foliage
+    const angleAround = Math.random() * Math.PI * 2;
+    const radiusRatio = Math.random(); // How far from center (0-1)
+    const maxRadius = this.trunkRadius * 2.5 * (1 - foliageHeightRatio * 0.6); // Narrower at top
+    const radius = maxRadius * radiusRatio;
     
-    // Calculate position on pyramid
-    const pyramidHeightRatio = Math.random() * 0.8; // Height position on pyramid (0-0.8)
-    const yPos = this.trunkHeight + (clampedPyramidIndex * pyramidHeight * (1 - pyramidOverlap)) + 
-                 pyramidHeightRatio * pyramidHeight;
+    const xPos = Math.cos(angleAround) * radius;
+    const zPos = Math.sin(angleAround) * radius;
     
-    // Position around the pyramid
-    const angleAround = Math.random() * 2 * Math.PI;
-    const slopeRadius = pyramidRadius * (1 - pyramidHeightRatio); // Radius decreases as we go up
+    // Random rotation for triangle
+    const rotX = Math.random() * Math.PI * 0.5;
+    const rotY = Math.random() * Math.PI * 2;
+    const rotZ = Math.random() * Math.PI * 0.5;
     
-    // Calculate position
-    const xPos = Math.cos(angleAround) * slopeRadius;
-    const zPos = Math.sin(angleAround) * slopeRadius;
+    // Random scale - smaller at higher positions
+    const scale = 0.25 + (1 - foliageHeightRatio) * 0.15;
     
-    // Calculate normal vector for pyramid face
-    // For a cone/pyramid, the normal has both outward and upward components
-    const slopeAngle = Math.atan2(pyramidRadius, pyramidHeight);
-    const normalOutwardMagnitude = Math.sin(slopeAngle);
-    const normalUpwardMagnitude = Math.cos(slopeAngle);
-    
-    const normalX = Math.cos(angleAround) * normalOutwardMagnitude;
-    const normalZ = Math.sin(angleAround) * normalOutwardMagnitude;
-    const normalY = normalUpwardMagnitude;
-    
-    // Fire scale based on position - smaller at higher positions
-    const scale = 0.25 + (1 - pyramidHeightRatio) * 0.15;
+    // Random texture from available fire textures
+    const textureIndex = Math.floor(Math.random() * this.fireTextures.length);
     
     this.fireInstances.push({
       xOffset: xPos,
       yOffset: yPos,
       zOffset: zPos,
+      rotX: rotX,
+      rotY: rotY,
+      rotZ: rotZ,
       scale: scale,
-      normalX: normalX,
-      normalY: normalY,
-      normalZ: normalZ,
+      textureIndex: textureIndex,
       onTrunk: false
     });
   }
@@ -253,62 +243,33 @@ export class MyTree extends CGFobject {
       this.scene.popMatrix();
     }
     
-    // Display fire instances aligned with surface normals
-    // Display fire instances aligned with surface normals
-    if (this.isOnFire) {
-      for (const fire of this.fireInstances) {
-          this.scene.pushMatrix();
-          
-          // First apply the tree's transformations (including inclination)
-          if (this.axis === 'X') {
-              this.scene.rotate(this.angle, 1, 0, 0);
-          } else if (this.axis === 'Z') {
-              this.scene.rotate(this.angle, 0, 0, 1);
-          }
-          
-          // Then apply the fire's position relative to the tree
-          this.scene.translate(fire.xOffset, fire.yOffset + 8, fire.zOffset);
-          
-          // Align fire with the normal vector
-          const defaultDirection = [0, 0, 1]; // Z-axis is default direction
-          const normal = [fire.normalX, fire.normalY, fire.normalZ];
-          
-          // Normalize the normal vector
-          const normalLength = Math.sqrt(normal[0]*normal[0] + normal[1]*normal[1] + normal[2]*normal[2]);
-          const normalizedNormal = [normal[0]/normalLength, normal[1]/normalLength, normal[2]/normalLength];
-          
-          // Calculate rotation axis (cross product of default and normal)
-          const rotAxisX = defaultDirection[1] * normalizedNormal[2] - defaultDirection[2] * normalizedNormal[1];
-          const rotAxisY = defaultDirection[2] * normalizedNormal[0] - defaultDirection[0] * normalizedNormal[2];
-          const rotAxisZ = defaultDirection[0] * normalizedNormal[1] - defaultDirection[1] * normalizedNormal[0];
-          
-          // Calculate rotation angle (dot product)
-          const dotProduct = defaultDirection[0] * normalizedNormal[0] + 
-                           defaultDirection[1] * normalizedNormal[1] + 
-                           defaultDirection[2] * normalizedNormal[2];
-          const angle = Math.acos(dotProduct);
-          
-          // Special case - if vectors are parallel or almost parallel
-          const axisLength = Math.sqrt(rotAxisX*rotAxisX + rotAxisY*rotAxisY + rotAxisZ*rotAxisZ);
-          if (axisLength < 0.001) {
-              if (normalizedNormal[2] < 0) {
-                  this.scene.rotate(Math.PI, 0, 1, 0);
-              }
-          } else {
-              this.scene.rotate(angle, rotAxisX, rotAxisY, rotAxisZ);
-          }
-          
-          // Flip the triangle so the textured side is visible
-          this.scene.rotate(Math.PI, 0, 1, 0);
-          
-          // Scale the fire
-          this.scene.scale(fire.scale, fire.scale, fire.scale);
-          
-          // Display the fire
-          this.fireObject.display();
-          this.scene.popMatrix();
+    // Draw fire triangles directly within the tree display method
+    if (this.isOnFire && this.fire) {
+      for (const fireInstance of this.fireInstances) {
+        this.scene.pushMatrix();
+        
+        // Position the fire
+        if(fireInstance.yOffset - 5 > 0){
+          this.scene.translate(fireInstance.xOffset, fireInstance.yOffset-3.5, fireInstance.zOffset);  
+        }else{
+          this.scene.translate(fireInstance.xOffset, fireInstance.yOffset, fireInstance.zOffset);  
+        }
+
+        
+        // Apply random rotations for variation
+        this.scene.rotate(fireInstance.rotX, 1, 0, 0);
+        this.scene.rotate(fireInstance.rotY, 0, 1, 0);
+        this.scene.rotate(fireInstance.rotZ, 0, 0, 1);
+        
+        this.scene.scale(1.5,1.5,1.5);
+        
+        // Display the fire triangle with the selected texture
+        const material = this.fireTextures[fireInstance.textureIndex];
+        this.fire.display(material);
+        
+        this.scene.popMatrix();
       }
-  }
+    }
     
     this.scene.popMatrix();
   }
@@ -316,9 +277,5 @@ export class MyTree extends CGFobject {
   // Update method for animations
   update(t) {
     this.time = t;
-    
-    if (this.isOnFire && this.fireObject.update) {
-      this.fireObject.update(t);
-    }
   }
 }
