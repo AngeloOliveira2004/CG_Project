@@ -6,6 +6,7 @@ import { MyBuilding } from "./mainClasses/MyBuilding.js";
 import { MyForest } from "./mainClasses/myForest.js";
 import { MyHeli } from "./mainClasses/MyHeli.js";
 import { MyFire } from "./mainClasses/MyFire.js";
+import { MyLake } from "./mainClasses/MyLake.js";
 
 
 /**
@@ -69,6 +70,16 @@ export class MyScene extends CGFscene {
     this.fire2Material.setDiffuse(0.4, 0.3, 0.2, 1);
     this.fire2Material.setSpecular(0.4, 0.3, 0.2, 1);
 
+    this.waterTexture = new CGFtexture(this, "textures/waterTexture/waterTex.jpg");
+    this.waterMaterial = new CGFappearance(this);
+    this.waterMaterial.setTexture(this.waterTexture);
+    this.waterMaterial.setTextureWrap('REPEAT', 'REPEAT');
+    this.waterMaterial.setAmbient(0.4, 0.3, 0.2, 1);
+    this.waterMaterial.setDiffuse(0.4, 0.3, 0.2, 1);
+    this.waterMaterial.setSpecular(0.4, 0.3, 0.2, 1);
+
+    this.lake = new MyLake(this, 5 , this.waterMaterial); 
+
     this.forest = new MyForest(
       this, 
       4, 5, 15, 15, 8, 15, 0.6, 1.2, 0.7, 10, [
@@ -108,7 +119,7 @@ export class MyScene extends CGFscene {
     this.camera = new CGFcamera(
       Math.PI/2,  // 90 degrees in radians - good starting point for panoramic views
       0.1,        // Near clipping plane
-      1500,       // Far clipping plane - make sure this is larger than your sphere radius
+      10000,       // Far clipping plane - make sure this is larger than your sphere radius
       vec3.fromValues(0, 0, 150),  // Camera position - starting at center
       vec3.fromValues(0, 0, 1)  // Look at / target position - looking in -Z direction initially
     );
@@ -175,6 +186,16 @@ export class MyScene extends CGFscene {
     // this.translate(0, 5, 0);
     // this.sphere.display();
     // this.popMatrix();
+
+    this.pushMatrix();
+
+    this.translate(-40, 1, 40); 
+
+    this.scale(10,10,10);
+
+    this.lake.display(); 
+
+    this.popMatrix();
 
     // Draw the building
     this.pushMatrix();
