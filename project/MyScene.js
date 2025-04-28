@@ -20,6 +20,8 @@ export class MyScene extends CGFscene {
     this.initCameras();
     this.initLights();
 
+    this.previousTime = 0;
+
     //Background color
     this.gl.clearColor(0, 0, 0, 1.0);
 
@@ -100,20 +102,65 @@ export class MyScene extends CGFscene {
 
     // Check for key codes e.g. in https://keycode.info/
     if (this.gui.isKeyPressed("KeyW")) {
+      if (this.helicopter.state == "MOVING") {
+        this.helicopter.accelerate(1);
+      }
       text += " W ";
       keysPressed = true;
     }
 
     if (this.gui.isKeyPressed("KeyS")) {
+      if (this.helicopter.state == "MOVING") {
+        this.helicopter.accelerate(-1); // Travar
+      }
       text += " S ";
       keysPressed = true;
     }
+
+    if (this.gui.isKeyPressed("KeyA")) {
+      if (this.helicopter.state == "MOVING") {
+        this.helicopter.turn(0.05);  // Rodar à esquerda
+      }
+      text += " A ";
+      keysPressed = true;
+    }
+
+    if (this.gui.isKeyPressed("KeyD")) {
+      if (this.helicopter.state == "MOVING") {
+        this.helicopter.turn(-0.05); // Rodar à direita
+      }
+      text += " D ";
+      keysPressed = true;
+    }
+
+    if (this.gui.isKeyPressed("KeyR")) {
+      this.helicopter.position = { x: 0, y: 0, z: 0 };
+      this.helicopter.orientation = 0;
+      this.helicopter.velocity = { x: 0, y: 0, z: 0 };
+      this.helicopter.state = "LANDED";
+      text += " R ";
+      keysPressed = true;
+    }
+
+    if(this.gui.isKeyPressed("KeyP")){
+      if (this.helicopter.state == "LANDED") {
+        this.helicopter.state = "TAKING_OFF";
+      }
+    }
+
     if (keysPressed)
       console.log(text);
   }
 
   update(t) {
+    if (this.previousTime == null)
+      this.previousTime = t;
+
+    let delta_t = (t - this.previousTime) / 1000.0; // Em segundos
+    this.previousTime = t;
+
     this.checkKeys();
+    this.helicopter.update(delta_t);
   }
 
   setDefaultAppearance() {

@@ -7,6 +7,13 @@ export class MyHeli extends CGFobject {
     constructor(scene, color , x , y , z) {
         super(scene);
         this.color = color || [0.8, 0.2, 0.2, 1];
+        this.state = "LANDED"; // Starting state , helicopter is on top of the building
+        this.targetTakeOffHeight = 10;
+        this.takeOffSpeed = 10;
+        this.heliceRotationSpeed = 0.1; // Speed of the helice rotation
+        this.heliceAngle = 0; // Angle of the helice rotation
+
+
         this.texture = new CGFtexture(scene, "textures/helicopterTexture/helicopter.png");
 
         const [r, g, b, a] = this.color;
@@ -20,7 +27,8 @@ export class MyHeli extends CGFobject {
         this.helicopterTexture = new CGFappearance(scene);
         this.helicopterTexture.setTexture(this.texture);
         this.helicopterTexture.setTextureWrap('REPEAT', 'REPEAT');
-
+        
+    
         this.secondaryColor = [0.4, 0.1, 0, 1];
 
         // Hull components
@@ -34,12 +42,55 @@ export class MyHeli extends CGFobject {
         this.z = z || 0;
 
 
+        // Position and orientation
+        this.position = { x: x || 0, y: y || 0, z: z || 0 };
+        this.orientation = 0; // Orientation in radians
+
+        // Velocity vector
+        this.velocity = { x: 0, y: 0, z: 0 };
+
+    }
+
+    update(delta_t) {
+
+        if (this.state === "TAKING_OFF" || this.state === "MOVING") {
+            this.heliceAngle += Math.PI / 2 * this.heliceRotationSpeed; // Rotate the helice
+        }
+    
+
+        if (this.state === "TAKING_OFF") {
+            this.position.y += this.takeOffSpeed * delta_t;
+    
+            if (this.position.y >= this.targetTakeOffHeight) {
+                this.position.y = this.targetTakeOffHeight;
+                this.state = "MOVING";
+            }
+        }
+        else if (this.state === "MOVING") {
+            this.position.x += this.velocity.x * delta_t;
+            this.position.z += this.velocity.z * delta_t;
+        }
+    }
+    
+
+    turn(v) {
+        this.orientation += v;
+    }
+
+    accelerate(v) {
+        // Increase/decrease speed while maintaining direction
+        const currentSpeed = Math.sqrt(this.velocity.x ** 2 + this.velocity.z ** 2);
+        let newSpeed = Math.max(0, currentSpeed + v);
+        
+        this.velocity.x = newSpeed * Math.sin(this.orientation);
+        this.velocity.z = newSpeed * Math.cos(this.orientation);
     }
 
     display() {
 
         this.scene.pushMatrix();
-        this.scene.translate(this.x, this.y+13, this.z); // Position the helicopter , in the spot where is alligned with the axis
+        this.scene.translate(this.position.x, this.position.y+13, this.position.z); // Position the helicopter , in the spot where is alligned with the axis
+        this.scene.rotate(this.orientation, 0, 1, 0);
 
         // Main body (ellipsoid)
         this.scene.pushMatrix();
@@ -121,6 +172,7 @@ export class MyHeli extends CGFobject {
 
         // Helice 1
         this.scene.pushMatrix();
+        this.scene.rotate(this.heliceAngle, 0 , 1, 0); // Rotate the helice
         this.scene.translate(0, 12.2, 0);
         this.scene.scale(2,0.4,30);
         this.helices.display();
@@ -128,6 +180,7 @@ export class MyHeli extends CGFobject {
 
         // Helice 2
         this.scene.pushMatrix();
+        this.scene.rotate(this.heliceAngle, 0 , 1, 0); // Rotate the helice
         this.scene.translate(0, 13.2, 0);
         this.scene.rotate(Math.PI/2, 0, 1, 0);
         this.scene.scale(2,0.4,30);
@@ -136,6 +189,7 @@ export class MyHeli extends CGFobject {
 
         // Helice 3
         this.scene.pushMatrix();
+        this.scene.rotate(this.heliceAngle * 5 , 1, 0, 0);
         this.scene.rotate(-Math.PI / 4, 1, 0, 0); // Rotate to align the tail properly
         this.scene.scale(1,10,1);
         this.scene.translate(-2, 2.5, -17);
