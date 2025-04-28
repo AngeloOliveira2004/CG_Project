@@ -290,8 +290,4 @@ export class MyTree extends CGFobject {
     this.scene.popMatrix();
   }
   
-  // Update method for animations
-  update(t) {
-    
-  }
 }

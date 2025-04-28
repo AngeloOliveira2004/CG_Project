@@ -6,17 +6,12 @@ export class MyFire extends CGFobject {
       super(scene);
       this.triangle = new MyTriangle(scene);
       this.textures = textures; // Array of fire materials
+      this.i = Math.random();
     }
     
     display() {
-      const i = Math.random();
-
-        if(i < 0.5){
-            this.textures[0].apply();
-        }else{
-            this.textures[1].apply();
-        }
-
+      this.textures[0].apply();
+      
       this.triangle.display();
     }
   }
