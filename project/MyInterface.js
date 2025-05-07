@@ -20,6 +20,9 @@ export class MyInterface extends CGFinterface {
         const buildingFolder = this.gui.addFolder('🏢 Building Settings');
         buildingFolder.open(); // Optional: start with it open
 
+        const helicopterFolder = this.gui.addFolder('🚁 Helicopter Settings')
+        helicopterFolder.open(); // Optional: start with it open
+
         this.scene.controls = {
             buildingWidth: 15,      // Initial value for building width
             floors: 3,              // Initial number of floors
@@ -28,9 +31,9 @@ export class MyInterface extends CGFinterface {
             buildingColor: [0.92, 0.90, 0.87, 0.1], // Initial building color
         };
 
-        buildingFolder.add(this.scene.controls, 'buildingWidth', 5, 30).step(1).name('Building Width').onChange(this.scene.onBuildingPropertyChanged.bind(this.scene));
-        buildingFolder.add(this.scene.controls, 'floors', 1, 10).step(1).name('Number of Floors').onChange(this.scene.onBuildingPropertyChanged.bind(this.scene));
-        buildingFolder.add(this.scene.controls, 'windowsPerFloor', 1, 10).step(1).name('Windows Per Floor').onChange(this.scene.onBuildingPropertyChanged.bind(this.scene));
+        this.scene.helicopterControls = {
+            speedFactor: 1, // Speed factor for helicopter
+        };
 
         const textures = [
             "Window 1",
@@ -38,8 +41,23 @@ export class MyInterface extends CGFinterface {
             "Window 3"
         ];
 
+        // Building settings
+
+        buildingFolder.add(this.scene.controls, 'buildingWidth', 5, 30).step(1).name('Building Width').onChange(this.scene.onBuildingPropertyChanged.bind(this.scene));
+        
+        buildingFolder.add(this.scene.controls, 'floors', 1, 10).step(1).name('Number of Floors').onChange(this.scene.onBuildingPropertyChanged.bind(this.scene));
+        
+        buildingFolder.add(this.scene.controls, 'windowsPerFloor', 1, 10).step(1).name('Windows Per Floor').onChange(this.scene.onBuildingPropertyChanged.bind(this.scene));
+        
         buildingFolder.add(this.scene.controls, 'windowTexture', textures).name('Window Texture').onChange(this.scene.onBuildingTextureColorChange.bind(this.scene));
+        
         buildingFolder.addColor(this.scene.controls, 'buildingColor').name('Building Color').onChange(this.scene.onBuildingTextureColorChange.bind(this.scene));
+
+        // Helicopter settings
+
+        helicopterFolder.add(this.scene.helicopterControls, 'speedFactor', 0.1, 3).step(0.1).name('Speed Factor').onChange(this.scene.onHelicopterPropertyChanged.bind(this.scene));
+
+
 
         this.initKeys();
 

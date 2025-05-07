@@ -9,9 +9,10 @@ export class MyHeli extends CGFobject {
         this.color = color || [0.8, 0.2, 0.2, 1];
         this.state = "LANDED"; // Starting state , helicopter is on top of the building
         this.targetTakeOffHeight = 10;
-        this.takeOffSpeed = 10;
+        this.takeOffAndLandingSpeed = 10;
         this.heliceRotationSpeed = 0.1; // Speed of the helice rotation
         this.heliceAngle = 0; // Angle of the helice rotation
+        this.speedFactor = 1; // Default speed factor can be changed in the UI
 
 
         this.texture = new CGFtexture(scene, "textures/helicopterTexture/helicopter.png");
@@ -46,6 +47,9 @@ export class MyHeli extends CGFobject {
         this.position = { x: x || 0, y: y || 0, z: z || 0 };
         this.orientation = 0; // Orientation in radians
 
+        this.heliportPosition = { x: x, y: y, z: z }; // Helicopter landing position
+        this.readyToReturn = false; // Flag to check if the helicopter is ready to return (Which means it it is not moving)
+
         // Velocity vector
         this.velocity = { x: 0, y: 0, z: 0 };
 
@@ -53,13 +57,13 @@ export class MyHeli extends CGFobject {
 
     update(delta_t) {
 
-        if (this.state === "TAKING_OFF" || this.state === "MOVING") {
+        if (this.state === "TAKING_OFF" || this.state === "MOVING" || this.state === "RETURNING" || this.state === "LANDING") {
             this.heliceAngle += Math.PI / 2 * this.heliceRotationSpeed; // Rotate the helice
         }
     
 
         if (this.state === "TAKING_OFF") {
-            this.position.y += this.takeOffSpeed * delta_t;
+            this.position.y += this.takeOffAndLandingSpeed * delta_t;
     
             if (this.position.y >= this.targetTakeOffHeight) {
                 this.position.y = this.targetTakeOffHeight;
@@ -70,22 +74,112 @@ export class MyHeli extends CGFobject {
             this.position.x += this.velocity.x * delta_t;
             this.position.z += this.velocity.z * delta_t;
         }
+        else if (this.state === "RETURNING") {
+            const dx = this.heliportPosition.x - this.position.x;
+            const dz = this.heliportPosition.z - this.position.z;
+            const dist = Math.sqrt(dx * dx + dz * dz);
+        
+            const speed = Math.sqrt(this.velocity.x ** 2 + this.velocity.z ** 2);
+        
+            if (!this.readyToReturn) {
+                // If the helicopter is not ready to return, it should decelerate
+                if (speed > 0.1) {
+
+                    this.decelerate(1);
+        
+                    this.position.x += this.velocity.x * delta_t;
+                    this.position.z += this.velocity.z * delta_t;
+                } else {
+                    // It has stopped , so now is ready to go back
+                    this.readyToReturn = true;
+                }
+            }else {
+                // This is the case when the helicopter is ready to return , we first need to change it's direction to match the heliport direction in direct line
+                this.faceDirection(dx, dz, delta_t);
+
+                if (dist > 5) {
+
+                    this.accelerate(1);
+        
+                    this.position.x += this.velocity.x * delta_t;
+                    this.position.z += this.velocity.z * delta_t;
+                } else {
+                    // Reached heliport , change state to landing
+                    this.position.x = this.heliportPosition.x;
+                    this.position.z = this.heliportPosition.z;
+                    this.velocity = { x: 0, y: -this.takeOffAndLandingSpeed, z: 0 };
+                    this.readyToReturn = false;
+                    this.state = "LANDING";
+                }
+            }
+        }        
+        else if (this.state === "LANDING") {
+            this.position.y += this.velocity.y * delta_t;
+
+            this.heliceRotationSpeed = Math.max(0, this.heliceRotationSpeed - 0.08 * delta_t);
+
+            if (this.position.y <= 0) {
+                this.position.y = 0;
+                this.velocity = { x: 0, y: 0, z: 0 };
+                this.state = "LANDED";
+                this.heliceRotationSpeed = 0.1; // Reset rotation speed
+            }
+        }
+
     }
     
-
     turn(v) {
         this.orientation += v;
     }
+    
 
     accelerate(v) {
-        // Increase/decrease speed while maintaining direction
+        // Increase speed while maintaining direction
+        const factor = this.speedFactor || 1;
         const currentSpeed = Math.sqrt(this.velocity.x ** 2 + this.velocity.z ** 2);
-        let newSpeed = Math.max(0, currentSpeed + v);
-        
+        const newSpeed = Math.max(0, currentSpeed + v * factor);
+    
         this.velocity.x = newSpeed * Math.sin(this.orientation);
         this.velocity.z = newSpeed * Math.cos(this.orientation);
     }
+    
 
+    decelerate(v) {
+        // Decrease speed while maintaining direction
+        const factor = this.speedFactor || 1;
+        const speed = Math.sqrt(this.velocity.x ** 2 + this.velocity.z ** 2);
+        const newSpeed = Math.max(0, speed - v * factor);
+
+        if (speed > 0) {
+            const dirX = this.velocity.x / speed;
+            const dirZ = this.velocity.z / speed;
+            this.velocity.x = dirX * newSpeed;
+            this.velocity.z = dirZ * newSpeed;
+        }
+    }
+    
+
+    faceDirection(dx, dz, delta_t) {
+        const targetAngle = Math.atan2(dx, dz); // Poiting towards the heliport
+        const angleDiff = targetAngle - this.orientation;
+    
+        // Correct the angle so it matches the PI to -PI range
+        const correctedDiff = Math.atan2(Math.sin(angleDiff), Math.cos(angleDiff));
+    
+        const rotationSpeed = 2;
+        const angleStep = rotationSpeed * delta_t;
+    
+        if (Math.abs(correctedDiff) <= angleStep) {
+            this.orientation = targetAngle;
+        } else {
+            this.orientation += Math.sign(correctedDiff) * angleStep;
+        }
+    }
+
+    updateHeli(controls) {
+        this.speedFactor = controls.speedFactor;
+    }    
+    
     display() {
 
         this.scene.pushMatrix();
@@ -189,7 +283,6 @@ export class MyHeli extends CGFobject {
 
         // Helice 3
         this.scene.pushMatrix();
-        this.scene.rotate(this.heliceAngle * 5 , 1, 0, 0);
         this.scene.rotate(-Math.PI / 4, 1, 0, 0); // Rotate to align the tail properly
         this.scene.scale(1,10,1);
         this.scene.translate(-2, 2.5, -17);

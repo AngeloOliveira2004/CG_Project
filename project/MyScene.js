@@ -111,7 +111,7 @@ export class MyScene extends CGFscene {
 
     if (this.gui.isKeyPressed("KeyS")) {
       if (this.helicopter.state == "MOVING") {
-        this.helicopter.accelerate(-1); // Travar
+        this.helicopter.decelerate(1); // Travar
       }
       text += " S ";
       keysPressed = true;
@@ -147,6 +147,13 @@ export class MyScene extends CGFscene {
         this.helicopter.state = "TAKING_OFF";
       }
     }
+
+    if (this.gui.isKeyPressed("KeyL")) {
+      if (this.helicopter.state == "MOVING") {
+        this.helicopter.state = "RETURNING";
+      }
+    }
+  
 
     if (keysPressed)
       console.log(text);
@@ -234,6 +241,10 @@ export class MyScene extends CGFscene {
 
   onBuildingTextureColorChange() {
     this.building.updateBuildingColor(this.controls);
+  }
+
+  onHelicopterPropertyChanged() {
+    this.helicopter.updateHeli(this.helicopterControls);
   }
 
 }
