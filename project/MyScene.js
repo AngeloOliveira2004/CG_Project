@@ -111,7 +111,7 @@ export class MyScene extends CGFscene {
 
     if (this.gui.isKeyPressed("KeyS")) {
       if (this.helicopter.state == "MOVING") {
-        this.helicopter.decelerate(1); // Travar
+        this.helicopter.decelerate(1); // Break
       }
       text += " S ";
       keysPressed = true;
@@ -138,6 +138,10 @@ export class MyScene extends CGFscene {
       this.helicopter.orientation = 0;
       this.helicopter.velocity = { x: 0, y: 0, z: 0 };
       this.helicopter.state = "LANDED";
+
+      this.helicopter.tilt = 0; // Reset tilt to 0 when landing
+      this.helicopter.tiltTarget = 0; // Reset target tilt to 0 when landing
+
       text += " R ";
       keysPressed = true;
     }

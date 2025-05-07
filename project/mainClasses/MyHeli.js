@@ -1,6 +1,7 @@
 import { CGFobject, CGFappearance, CGFtexture} from '../../lib/CGF.js';
 import { MyUnitCube } from "../auxiliaryClasses/MyUnitCube.js";
 import { MyCylinder } from "../auxiliaryClasses/MyCylinder.js";
+import { MyBucket } from '../auxiliaryClasses/MyBucket.js';
 import { MySphere } from "./MySphere.js";
 
 export class MyHeli extends CGFobject {
@@ -14,6 +15,10 @@ export class MyHeli extends CGFobject {
         this.heliceAngle = 0; // Angle of the helice rotation
         this.speedFactor = 1; // Default speed factor can be changed in the UI
 
+        this.tilt = 0;               // current tilt value
+        this.maxTilt = Math.PI / 18; // ~10 degrees
+        this.tiltSpeed = 2;          // how fast tilt changes per second
+        this.tiltTarget = 0;         // target tilt for smooth transitions
 
         this.texture = new CGFtexture(scene, "textures/helicopterTexture/helicopter.png");
 
@@ -53,6 +58,9 @@ export class MyHeli extends CGFobject {
         // Velocity vector
         this.velocity = { x: 0, y: 0, z: 0 };
 
+
+        // Bucket
+        this.bucket = new MyBucket(scene);
     }
 
     update(delta_t) {
@@ -60,7 +68,6 @@ export class MyHeli extends CGFobject {
         if (this.state === "TAKING_OFF" || this.state === "MOVING" || this.state === "RETURNING" || this.state === "LANDING") {
             this.heliceAngle += Math.PI / 2 * this.heliceRotationSpeed; // Rotate the helice
         }
-    
 
         if (this.state === "TAKING_OFF") {
             this.position.y += this.takeOffAndLandingSpeed * delta_t;
@@ -114,6 +121,10 @@ export class MyHeli extends CGFobject {
             }
         }        
         else if (this.state === "LANDING") {
+
+            this.tilt = 0; // Reset tilt to 0 when landing
+            this.tiltTarget = 0; // Reset target tilt to 0 when landing
+
             this.position.y += this.velocity.y * delta_t;
 
             this.heliceRotationSpeed = Math.max(0, this.heliceRotationSpeed - 0.08 * delta_t);
@@ -126,10 +137,25 @@ export class MyHeli extends CGFobject {
             }
         }
 
+        // Smooth tilt transition
+        const tiltDiff = this.tiltTarget - this.tilt;
+        const tiltStep = this.tiltSpeed * delta_t;
+
+        if (Math.abs(tiltDiff) <= tiltStep) {
+            this.tilt = this.tiltTarget;
+        } else {
+            this.tilt += Math.sign(tiltDiff) * tiltStep;
+        }
+
     }
     
     turn(v) {
         this.orientation += v;
+
+        // Made this part to make sure we also change the velocity direction
+        const speed = Math.sqrt(this.velocity.x ** 2 + this.velocity.z ** 2);
+        this.velocity.x = speed * Math.sin(this.orientation);
+        this.velocity.z = speed * Math.cos(this.orientation);
     }
     
 
@@ -141,6 +167,8 @@ export class MyHeli extends CGFobject {
     
         this.velocity.x = newSpeed * Math.sin(this.orientation);
         this.velocity.z = newSpeed * Math.cos(this.orientation);
+
+        this.tiltTarget = this.maxTilt; // tilt forward
     }
     
 
@@ -156,6 +184,9 @@ export class MyHeli extends CGFobject {
             this.velocity.x = dirX * newSpeed;
             this.velocity.z = dirZ * newSpeed;
         }
+
+
+        this.tiltTarget = - this.maxTilt; // tilt backward
     }
     
 
@@ -185,6 +216,8 @@ export class MyHeli extends CGFobject {
         this.scene.pushMatrix();
         this.scene.translate(this.position.x, this.position.y+13, this.position.z); // Position the helicopter , in the spot where is alligned with the axis
         this.scene.rotate(this.orientation, 0, 1, 0);
+        this.scene.rotate(this.tilt, 1, 0, 0); // Apply pitch (tilt)
+
 
         // Main body (ellipsoid)
         this.scene.pushMatrix();
@@ -193,7 +226,21 @@ export class MyHeli extends CGFobject {
         this.body.display();
         this.scene.popMatrix();
 
+
         this.helicopterApperance.apply();
+
+        // Bucket
+        if (this.state !== "TAKING_OFF" && this.state !== "LANDING" && this.state !== "LANDED") {
+            this.scene.pushMatrix();
+        
+            this.scene.translate(0, -22, 0);
+            this.scene.scale(5, 4, 5);
+
+            this.bucket.display();
+
+        
+            this.scene.popMatrix();
+        }
 
         // Skid 1
         this.scene.pushMatrix();
