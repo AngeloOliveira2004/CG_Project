@@ -57,8 +57,6 @@ export class MyInterface extends CGFinterface {
 
         helicopterFolder.add(this.scene.helicopterControls, 'speedFactor', 0.1, 3).step(0.1).name('Speed Factor').onChange(this.scene.onHelicopterPropertyChanged.bind(this.scene));
 
-
-
         this.initKeys();
 
         return true;

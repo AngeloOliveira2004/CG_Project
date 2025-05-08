@@ -58,7 +58,6 @@ export class MyHeli extends CGFobject {
         // Velocity vector
         this.velocity = { x: 0, y: 0, z: 0 };
 
-
         // Bucket
         this.bucket = new MyBucket(scene);
     }
@@ -136,6 +135,33 @@ export class MyHeli extends CGFobject {
                 this.heliceRotationSpeed = 0.1; // Reset rotation speed
             }
         }
+        else if (this.state === "DESCENDING_TO_LOAD") {
+            this.tiltTarget = 0;
+
+            this.velocity = { x: 0, y: -this.takeOffAndLandingSpeed, z: 0 };
+            this.position.y += this.velocity.y * delta_t;
+
+            this.heliceAngle += Math.PI / 2 * this.heliceRotationSpeed;
+          
+            if (this.bucketTouchesWater()) {
+              this.velocity = { x: 0, y: 0, z: 0 };
+              this.state = "LOADING";
+              this.bucket.fill();
+            }
+        }
+        else if (this.state === "TAKING_OFF_WITH_WATER") {
+            this.position.y += this.takeOffAndLandingSpeed * delta_t;
+        
+            this.heliceAngle += Math.PI / 2 * this.heliceRotationSpeed;
+        
+            if (this.position.y >= this.targetTakeOffHeight) {
+                this.position.y = this.targetTakeOffHeight;
+                this.state = "MOVING";
+            }
+        }
+        else if (this.state === "LOADING") {
+            this.heliceAngle += Math.PI / 2 * this.heliceRotationSpeed;
+        }
 
         // Smooth tilt transition
         const tiltDiff = this.tiltTarget - this.tilt;
@@ -186,7 +212,7 @@ export class MyHeli extends CGFobject {
         }
 
 
-        this.tiltTarget = - this.maxTilt; // tilt backward
+        this.tiltTarget = -this.maxTilt; // tilt backward
     }
     
 
@@ -209,8 +235,30 @@ export class MyHeli extends CGFobject {
 
     updateHeli(controls) {
         this.speedFactor = controls.speedFactor;
-    }    
+    }   
     
+    isHelicopterOverLake(scene) {
+        const helicopterGlobalX = this.position.x;
+        const helicopterGlobalZ = this.position.z + scene.scaleBuilding * scene.translationBuilding;
+    
+        const dx = helicopterGlobalX - scene.lakePosition.x;
+        const dz = helicopterGlobalZ - scene.lakePosition.z;
+    
+        const distanceXZ = Math.sqrt(dx * dx + dz * dz);
+        return distanceXZ < scene.lakeRadius;
+    }
+    
+
+    bucketIsEmpty() {
+        return this.bucket.isEmpty();
+    }
+
+    bucketTouchesWater() {
+        const worldY = this.position.y + 13 - 22;
+        const groundY = this.scene.getAbsoluteGroundY();
+        return worldY <= groundY + 0.5;
+    }
+      
     display() {
 
         this.scene.pushMatrix();
@@ -226,9 +274,6 @@ export class MyHeli extends CGFobject {
         this.body.display();
         this.scene.popMatrix();
 
-
-        this.helicopterApperance.apply();
-
         // Bucket
         if (this.state !== "TAKING_OFF" && this.state !== "LANDING" && this.state !== "LANDED") {
             this.scene.pushMatrix();
@@ -241,6 +286,8 @@ export class MyHeli extends CGFobject {
         
             this.scene.popMatrix();
         }
+
+        this.helicopterApperance.apply();
 
         // Skid 1
         this.scene.pushMatrix();
