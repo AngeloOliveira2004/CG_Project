@@ -49,6 +49,11 @@ export class MyScene extends CGFscene {
     this.lakePosition = { x: -100, z: 40 };
     this.lakeRadius = 40;
 
+    this.forestScaleFactor = 5; // Scale factor for the forest
+    this.forestPosition = { x: 20 * this.forestScaleFactor, z: 20 * this.forestScaleFactor }; // Position of the forest
+    this.forestWidth = 15 * this.forestScaleFactor;
+    this.forestDepth = 15 * this.forestScaleFactor;
+
     
     this.scaleBuilding = 10;
     this.translationBuilding = -5;
@@ -195,6 +200,14 @@ export class MyScene extends CGFscene {
         }
       }
     }
+
+    if (this.gui.isKeyPressed("KeyO")) {
+      if (this.helicopter.bucketIsFilled() && this.helicopter.isHelicopterOverForest(this) && this.forest.isBurning()) {
+        this.forest.extinguishAllFires();
+        this.helicopter.emptyBucket();
+      }
+    }
+    
     
   
 
@@ -270,8 +283,8 @@ export class MyScene extends CGFscene {
 
     // Draw the forest
     this.pushMatrix();
-    this.scale(5, 5, 5);
-    this.translate(20, 0, 20);
+    this.scale(this.forestScaleFactor, this.forestScaleFactor, this.forestScaleFactor);
+    this.translate(this.forestPosition.x / this.forestScaleFactor, 0, this.forestPosition.z / this.forestScaleFactor);
     this.forest.display();
     this.popMatrix();
 

@@ -46,4 +46,9 @@ export class MyBucket extends CGFobject {
   fill(){
     this.filled = true;
   }
+
+  empty() {
+    this.filled = false;
+  }
+  
 }

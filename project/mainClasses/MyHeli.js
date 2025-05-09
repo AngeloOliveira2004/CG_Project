@@ -247,6 +247,23 @@ export class MyHeli extends CGFobject {
         const distanceXZ = Math.sqrt(dx * dx + dz * dz);
         return distanceXZ < scene.lakeRadius;
     }
+
+    isHelicopterOverForest(scene) {
+        // Since forest now is like a rectangle we need to check if the helicopter is inside the rectangle , not only inside the radius
+
+        const heliX = this.position.x;
+        const heliZ = this.position.z + scene.scaleBuilding * scene.translationBuilding;
+    
+        const forestX = scene.forestPosition.x;
+        const forestZ = scene.forestPosition.z;
+        const halfWidth = scene.forestWidth / 2;
+        const halfDepth = scene.forestDepth / 2;
+    
+        const inX = heliX >= (forestX - halfWidth) && heliX <= (forestX + halfWidth);
+        const inZ = heliZ >= (forestZ - halfDepth) && heliZ <= (forestZ + halfDepth);
+    
+        return inX && inZ;
+    }    
     
 
     bucketIsEmpty() {
@@ -258,6 +275,15 @@ export class MyHeli extends CGFobject {
         const groundY = this.scene.getAbsoluteGroundY();
         return worldY <= groundY + 0.5;
     }
+
+    bucketIsFilled() {
+        return !this.bucket.isEmpty();
+    }
+      
+    emptyBucket() {
+        this.bucket.empty();
+    }
+      
       
     display() {
 

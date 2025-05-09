@@ -91,6 +91,23 @@ export class MyForest extends CGFobject {
       }
     }
   }
+ 
+  extinguishAllFires() {
+    for (const tree of this.trees) {
+      if (tree.tree.isBurning()) {
+        tree.tree.extinguish();
+      }
+    }
+  }
+
+  isBurning(){
+    for (const tree of this.trees) {
+      if (tree.tree.isBurning()) {
+        return true;
+      }
+    }
+    return false;
+  }
   
   display() {
     // Draw each tree at its position
