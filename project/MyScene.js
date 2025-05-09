@@ -123,8 +123,8 @@ export class MyScene extends CGFscene {
   initCameras() {
     this.camera = new CGFcamera(
       Math.PI/2,  // 90 degrees in radians - good starting point for panoramic views
-      0.1,        // Near clipping plane
-      1500,       // Far clipping plane - make sure this is larger than your sphere radius
+      1,        // Near clipping plane
+      5000,       // Far clipping plane - make sure this is larger than your sphere radius
       vec3.fromValues(0, 0, 150),  // Camera position - starting at center
       vec3.fromValues(0, 0, 1)  // Look at / target position - looking in -Z direction initially
     );
@@ -245,6 +245,9 @@ export class MyScene extends CGFscene {
 
     this.setDefaultAppearance();
 
+    // Draw the panorama
+    this.panorama.display();
+
     // Draw the base plane
     this.pushMatrix();
     this.planeMaterial.apply();
@@ -253,10 +256,6 @@ export class MyScene extends CGFscene {
     this.plane.display();
     this.popMatrix();
 
-    // In the display method before rendering panorama
-    this.gl.disable(this.gl.CULL_FACE);
-    this.panorama.display();
-    this.gl.enable(this.gl.CULL_FACE);
 
     // this.sphereMaterial.apply();
     // this.pushMatrix();

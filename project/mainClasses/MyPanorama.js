@@ -22,17 +22,24 @@ export class MyPanorama extends CGFobject {
     
     display() {
         this.scene.pushMatrix();
-        
-        // Move the sphere to follow the camera
+    
+        // Move to camera position
         const camPos = this.scene.camera.position;
         this.scene.translate(camPos[0], camPos[1], camPos[2]);
-        
-        // Apply the material
+    
+        this.scene.gl.depthMask(false);                // Don't write to depth buffer
+        this.scene.gl.enable(this.scene.gl.CULL_FACE); // Make sure culling is enabled
+        this.scene.gl.cullFace(this.scene.gl.FRONT);   // Cull front faces (so back faces render)
+    
         this.material.apply();
-        
-        // Draw the sphere (no need for negative scale anymore)
         this.sphere.display();
-        
+    
+        // Restore default state
+        this.scene.gl.cullFace(this.scene.gl.BACK);
+        this.scene.gl.depthMask(true);
+    
         this.scene.popMatrix();
     }
+
+    
 }
