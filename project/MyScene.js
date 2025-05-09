@@ -208,9 +208,6 @@ export class MyScene extends CGFscene {
       }
     }
     
-    
-  
-
     if (keysPressed)
       console.log(text);
   }

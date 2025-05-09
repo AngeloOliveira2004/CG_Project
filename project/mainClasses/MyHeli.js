@@ -69,7 +69,7 @@ export class MyHeli extends CGFobject {
         }
 
         if (this.state === "TAKING_OFF") {
-            this.position.y += this.takeOffAndLandingSpeed * delta_t;
+            this.position.y += this.takeOffAndLandingSpeed * this.speedFactor * delta_t;
     
             if (this.position.y >= this.targetTakeOffHeight) {
                 this.position.y = this.targetTakeOffHeight;
@@ -113,7 +113,7 @@ export class MyHeli extends CGFobject {
                     // Reached heliport , change state to landing
                     this.position.x = this.heliportPosition.x;
                     this.position.z = this.heliportPosition.z;
-                    this.velocity = { x: 0, y: -this.takeOffAndLandingSpeed, z: 0 };
+                    this.velocity = { x: 0, y: -this.takeOffAndLandingSpeed * this.speedFactor, z: 0 };
                     this.readyToReturn = false;
                     this.state = "LANDING";
                 }
@@ -138,7 +138,7 @@ export class MyHeli extends CGFobject {
         else if (this.state === "DESCENDING_TO_LOAD") {
             this.tiltTarget = 0;
 
-            this.velocity = { x: 0, y: -this.takeOffAndLandingSpeed, z: 0 };
+            this.velocity = { x: 0, y: -this.takeOffAndLandingSpeed * this.speedFactor, z: 0 };
             this.position.y += this.velocity.y * delta_t;
 
             this.heliceAngle += Math.PI / 2 * this.heliceRotationSpeed;
@@ -150,7 +150,7 @@ export class MyHeli extends CGFobject {
             }
         }
         else if (this.state === "TAKING_OFF_WITH_WATER") {
-            this.position.y += this.takeOffAndLandingSpeed * delta_t;
+            this.position.y += this.takeOffAndLandingSpeed * this.speedFactor * delta_t;
         
             this.heliceAngle += Math.PI / 2 * this.heliceRotationSpeed;
         
