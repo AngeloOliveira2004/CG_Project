@@ -16,7 +16,8 @@ export class MyForest extends CGFobject {
     foliageColors ,
     treeDensityFactor ,  // Add more trees than the base grid (1.5x as many)
     foliageMaterial,
-    trunkMaterial
+    trunkMaterial,
+    fireTextures,
   ) {
     super(scene);
     
@@ -36,6 +37,8 @@ export class MyForest extends CGFobject {
 
     this.foliageMaterial = foliageMaterial;
     this.trunkMaterial = trunkMaterial;
+
+    this.fireTextures = fireTextures;
     
     this.initTrees(minHeight, maxHeight, minRadius, maxRadius, positionVariance, angleVariance, foliageColors);
   }
@@ -76,6 +79,7 @@ export class MyForest extends CGFobject {
           foliageColor: foliageColor,
           foliageMaterial: this.foliageMaterial,
           trunkMaterial: this.trunkMaterial,
+          fireTextures : this.fireTextures,
         });
         
         // Store the tree with its position

@@ -5,6 +5,7 @@ import { MyPanorama } from "./mainClasses/MyPanorama.js";
 import { MyBuilding } from "./mainClasses/MyBuilding.js";
 import { MyForest } from "./mainClasses/myForest.js";
 import { MyHeli } from "./mainClasses/MyHeli.js";
+import { MyFire } from "./mainClasses/MyFire.js";
 import { MyLake } from "./auxiliaryClasses/MyLake.js";
 
 /**
@@ -64,6 +65,32 @@ export class MyScene extends CGFscene {
     this.trunkMaterial.setTextureWrap('REPEAT', 'REPEAT');
     this.trunkMaterial.setAmbient(0.4, 0.3, 0.2, 1);
 
+    this.fire1Texture = new CGFtexture(this, "textures/fireTextures/fire1.jpg");
+    this.fire1Material = new CGFappearance(this);
+    this.fire1Material.setTexture(this.fire1Texture);
+    this.fire1Material.setTextureWrap('REPEAT', 'REPEAT');
+    this.fire1Material.setAmbient(0.4, 0.3, 0.2, 1);
+    this.fire1Material.setDiffuse(0.4, 0.3, 0.2, 1);
+    this.fire1Material.setSpecular(0.4, 0.3, 0.2, 1);
+
+    this.fire2Texture = new CGFtexture(this, "textures/fireTextures/fire2.jpg");
+    this.fire2Material = new CGFappearance(this);
+    this.fire2Material.setTexture(this.fire2Texture);
+    this.fire2Material.setTextureWrap('REPEAT', 'REPEAT');
+    this.fire2Material.setAmbient(0.4, 0.3, 0.2, 1);
+    this.fire2Material.setDiffuse(0.4, 0.3, 0.2, 1);
+    this.fire2Material.setSpecular(0.4, 0.3, 0.2, 1);
+
+    this.waterTexture = new CGFtexture(this, "textures/waterTexture/waterTex.jpg");
+    this.waterMaterial = new CGFappearance(this);
+    this.waterMaterial.setTexture(this.waterTexture);
+    this.waterMaterial.setTextureWrap('REPEAT', 'REPEAT');
+    this.waterMaterial.setAmbient(0.4, 0.3, 0.2, 1);
+    this.waterMaterial.setDiffuse(0.4, 0.3, 0.2, 1);
+    this.waterMaterial.setSpecular(0.4, 0.3, 0.2, 1);
+
+    this.lake = new MyLake(this, 5 , this.waterMaterial); 
+
     this.forest = new MyForest(
       this, 
       4, 5, 15, 15, 8, 15, 0.6, 1.2, 0.7, 10, [
@@ -75,7 +102,8 @@ export class MyScene extends CGFscene {
       ],
       1.5, 
       this.leaveMaterial, 
-      this.trunkMaterial
+      this.trunkMaterial,
+      [this.fire1Material, this.fire2Material]
     ); 
     
     //Textures for plane
@@ -102,7 +130,7 @@ export class MyScene extends CGFscene {
     this.camera = new CGFcamera(
       Math.PI/2,  // 90 degrees in radians - good starting point for panoramic views
       0.1,        // Near clipping plane
-      1500,       // Far clipping plane - make sure this is larger than your sphere radius
+      10000,       // Far clipping plane - make sure this is larger than your sphere radius
       vec3.fromValues(0, 0, 150),  // Camera position - starting at center
       vec3.fromValues(0, 0, 1)  // Look at / target position - looking in -Z direction initially
     );
@@ -237,6 +265,16 @@ export class MyScene extends CGFscene {
     // this.sphere.display();
     // this.popMatrix();
 
+    this.pushMatrix();
+
+    this.translate(-40, 1, 40); 
+
+    this.scale(10,10,10);
+
+    this.lake.display(); 
+
+    this.popMatrix();
+
     // Draw the building
     this.pushMatrix();
     this.scale(this.scaleBuilding, this.scaleBuilding, this.scaleBuilding);
@@ -254,7 +292,7 @@ export class MyScene extends CGFscene {
     // Draw the forest
     this.pushMatrix();
     this.scale(5, 5, 5);
-    this.translate(20, 0, 20);
+    this.translate(10, 0, 20);
     this.forest.display();
     this.popMatrix();
 
