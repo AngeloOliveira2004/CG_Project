@@ -6,8 +6,7 @@ import { MyBuilding } from "./mainClasses/MyBuilding.js";
 import { MyForest } from "./mainClasses/myForest.js";
 import { MyHeli } from "./mainClasses/MyHeli.js";
 import { MyFire } from "./mainClasses/MyFire.js";
-import { MyLake } from "./mainClasses/MyLake.js";
-
+import { MyLake } from "./auxiliaryClasses/MyLake.js";
 
 /**
  * MyScene
@@ -22,6 +21,8 @@ export class MyScene extends CGFscene {
 
     this.initCameras();
     this.initLights();
+
+    this.previousTime = 0;
 
     //Background color
     this.gl.clearColor(0, 0, 0, 1.0);
@@ -42,6 +43,16 @@ export class MyScene extends CGFscene {
     this.panorama = new MyPanorama(this, new CGFtexture(this, "textures/panorama4.jpg")); 
     this.building = new MyBuilding(this, 15, 3, 4, new CGFtexture(this, "textures/windowTextures/window2.jpg"), new CGFtexture(this, "textures/doorTexture/door.jpg") , new CGFtexture(this, "textures/signTexture/bombeiros.png") , new CGFtexture(this, "textures/helicopterTexture/heliport.jpg") , [0.92, 0.90, 0.87, 0.1]); // width , height , windows per floor , window texture , color
     this.helicopter = new MyHeli(this, [0.2, 0.2, 0.2, 0.2], 0, 0, 0); // Helicopter object
+    this.lake = new MyLake(this, 3, 60); // Lake object
+
+    this.followHeliCam = false;
+
+    this.lakePosition = { x: -100, z: 40 };
+    this.lakeRadius = 40;
+
+    
+    this.scaleBuilding = 10;
+    this.translationBuilding = -5;
 
     this.leaveTexture = new CGFtexture(this, "textures/treeTextures/treeLeaves.jpg"); 
     this.leaveMaterial = new CGFappearance(this);
@@ -132,22 +143,92 @@ export class MyScene extends CGFscene {
 
     // Check for key codes e.g. in https://keycode.info/
     if (this.gui.isKeyPressed("KeyW")) {
+      if (this.helicopter.state == "MOVING") {
+        this.helicopter.accelerate(1);
+      }
       text += " W ";
       keysPressed = true;
     }
 
     if (this.gui.isKeyPressed("KeyS")) {
+      if (this.helicopter.state == "MOVING") {
+        this.helicopter.decelerate(1); // Break
+      }
       text += " S ";
       keysPressed = true;
     }
+
+    if (this.gui.isKeyPressed("KeyA")) {
+      if (this.helicopter.state == "MOVING") {
+        this.helicopter.turn(0.05);  // Rodar à esquerda
+      }
+      text += " A ";
+      keysPressed = true;
+    }
+
+    if (this.gui.isKeyPressed("KeyD")) {
+      if (this.helicopter.state == "MOVING") {
+        this.helicopter.turn(-0.05); // Rodar à direita
+      }
+      text += " D ";
+      keysPressed = true;
+    }
+
+    if (this.gui.isKeyPressed("KeyR")) {
+      this.helicopter.position = { x: 0, y: 0, z: 0 };
+      this.helicopter.orientation = 0;
+      this.helicopter.velocity = { x: 0, y: 0, z: 0 };
+      this.helicopter.state = "LANDED";
+
+      this.helicopter.tilt = 0; // Reset tilt to 0 when landing
+      this.helicopter.tiltTarget = 0; // Reset target tilt to 0 when landing
+
+      text += " R ";
+      keysPressed = true;
+    }
+
+    if (this.gui.isKeyPressed("KeyP")) {
+      if (this.helicopter.state == "LANDED") {
+        this.helicopter.state = "TAKING_OFF";
+      }
+
+      if(this.helicopter.state == "LOADING") {
+        this.helicopter.state = "TAKING_OFF_WITH_WATER";
+      }
+    }    
+
+    if (this.gui.isKeyPressed("KeyL")) {
+      const overLake = this.helicopter.isHelicopterOverLake(this);
+    
+      if (this.helicopter.state == "MOVING") {
+        if (overLake && this.helicopter.bucketIsEmpty()) {
+          this.helicopter.state = "DESCENDING_TO_LOAD";
+        } else if (!overLake && this.helicopter.bucketIsEmpty()) {
+          this.helicopter.state = "RETURNING";
+        }
+      }
+    }
+    
+  
+
     if (keysPressed)
       console.log(text);
   }
 
   update(t) {
+    if (this.previousTime == null)
+      this.previousTime = t;
+
+    let delta_t = (t - this.previousTime) / 1000.0; // Em segundos
+    this.previousTime = t;
+
     this.checkKeys();
+<<<<<<< HEAD
 
 	  //this.testShaders[6].setUniformsValues({ timeFactor: t / 100 % 100 });
+=======
+    this.helicopter.update(delta_t);  
+>>>>>>> origin/Fire_and_Lake
   }
 
   setDefaultAppearance() {
@@ -203,17 +284,15 @@ export class MyScene extends CGFscene {
 
     // Draw the building
     this.pushMatrix();
-    let scaleBuilding = 10;
-    let translationBuilding = -5;
-    this.scale(scaleBuilding, scaleBuilding, scaleBuilding);
-    this.translate(0, 0, translationBuilding);
+    this.scale(this.scaleBuilding, this.scaleBuilding, this.scaleBuilding);
+    this.translate(0, 0, this.translationBuilding);
     this.building.display();
     this.popMatrix();
 
     // Draw the helicopter
     this.pushMatrix();
     let helicopterHeight = this.building.getCurrentBuildingHeight();
-    this.translate(0, helicopterHeight*10, scaleBuilding*translationBuilding);
+    this.translate(0, helicopterHeight*10, this.scaleBuilding*this.translationBuilding);
     this.helicopter.display();
     this.popMatrix();
 
@@ -223,12 +302,27 @@ export class MyScene extends CGFscene {
     this.translate(10, 0, 20);
     this.forest.display();
     this.popMatrix();
+<<<<<<< HEAD
     
     this.setActiveShader(this.fireShader);
 
 
     this.setActiveShader(this.defaultShader);
+=======
+
+    this.pushMatrix();
+    this.translate(this.lakePosition.x , 0.1, this.lakePosition.z);
+    this.lake.display();
+    this.popMatrix();
+>>>>>>> origin/Fire_and_Lake
   }
+
+  getAbsoluteGroundY() {
+    const buildingHeight = this.building.getCurrentBuildingHeight();
+    const buildingScaleY = 10;
+    return -buildingHeight * buildingScaleY;
+  }
+  
 
   onBuildingPropertyChanged() {
     this.building.updateBuilding(this.controls);
@@ -236,6 +330,10 @@ export class MyScene extends CGFscene {
 
   onBuildingTextureColorChange() {
     this.building.updateBuildingColor(this.controls);
+  }
+
+  onHelicopterPropertyChanged() {
+    this.helicopter.updateHeli(this.helicopterControls);
   }
 
 }
