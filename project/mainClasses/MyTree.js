@@ -289,5 +289,14 @@ export class MyTree extends CGFobject {
     
     this.scene.popMatrix();
   }
+
+  isBurning() {
+    return this.isOnFire;
+  }
+  
+  extinguish() {
+    this.isOnFire = false;
+  }
+  
   
 }

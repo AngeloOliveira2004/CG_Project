@@ -5,7 +5,6 @@ import { MyPanorama } from "./mainClasses/MyPanorama.js";
 import { MyBuilding } from "./mainClasses/MyBuilding.js";
 import { MyForest } from "./mainClasses/myForest.js";
 import { MyHeli } from "./mainClasses/MyHeli.js";
-import { MyFire } from "./mainClasses/MyFire.js";
 import { MyLake } from "./auxiliaryClasses/MyLake.js";
 
 /**
@@ -50,6 +49,11 @@ export class MyScene extends CGFscene {
     this.lakePosition = { x: -100, z: 40 };
     this.lakeRadius = 40;
 
+    this.forestScaleFactor = 5; // Scale factor for the forest
+    this.forestPosition = { x: 20 * this.forestScaleFactor, z: 20 * this.forestScaleFactor }; // Position of the forest
+    this.forestWidth = 15 * this.forestScaleFactor;
+    this.forestDepth = 15 * this.forestScaleFactor;
+
     
     this.scaleBuilding = 10;
     this.translationBuilding = -5;
@@ -64,7 +68,7 @@ export class MyScene extends CGFscene {
     this.trunkMaterial.setTexture(this.trunkTexture);
     this.trunkMaterial.setTextureWrap('REPEAT', 'REPEAT');
     this.trunkMaterial.setAmbient(0.4, 0.3, 0.2, 1);
-
+    
     this.fire1Texture = new CGFtexture(this, "textures/fireTextures/fire1.jpg");
     this.fire1Material = new CGFappearance(this);
     this.fire1Material.setTexture(this.fire1Texture);
@@ -81,6 +85,7 @@ export class MyScene extends CGFscene {
     this.fire2Material.setDiffuse(0.4, 0.3, 0.2, 1);
     this.fire2Material.setSpecular(0.4, 0.3, 0.2, 1);
 
+<<<<<<< HEAD
     this.waterTexture = new CGFtexture(this, "textures/waterTexture/waterTex.jpg");
     this.waterMaterial = new CGFappearance(this);
     this.waterMaterial.setTexture(this.waterTexture);
@@ -93,6 +98,8 @@ export class MyScene extends CGFscene {
 
     this.lake = new MyLake(this, 5 , this.waterMaterial); 
 
+=======
+>>>>>>> origin/helicopter
     this.forest = new MyForest(
       this, 
       4, 5, 15, 15, 8, 15, 0.6, 1.2, 0.7, 10, [
@@ -131,8 +138,8 @@ export class MyScene extends CGFscene {
   initCameras() {
     this.camera = new CGFcamera(
       Math.PI/2,  // 90 degrees in radians - good starting point for panoramic views
-      0.1,        // Near clipping plane
-      10000,       // Far clipping plane - make sure this is larger than your sphere radius
+      1,        // Near clipping plane
+      5000,       // Far clipping plane - make sure this is larger than your sphere radius
       vec3.fromValues(0, 0, 150),  // Camera position - starting at center
       vec3.fromValues(0, 0, 1)  // Look at / target position - looking in -Z direction initially
     );
@@ -208,9 +215,14 @@ export class MyScene extends CGFscene {
         }
       }
     }
-    
-  
 
+    if (this.gui.isKeyPressed("KeyO")) {
+      if (this.helicopter.bucketIsFilled() && this.helicopter.isHelicopterOverForest(this) && this.forest.isBurning()) {
+        this.forest.extinguishAllFires();
+        this.helicopter.emptyBucket();
+      }
+    }
+    
     if (keysPressed)
       console.log(text);
   }
@@ -253,6 +265,9 @@ export class MyScene extends CGFscene {
 
     this.setDefaultAppearance();
 
+    // Draw the panorama
+    this.panorama.display();
+
     // Draw the base plane
     this.pushMatrix();
     this.planeMaterial.apply();
@@ -261,26 +276,12 @@ export class MyScene extends CGFscene {
     this.plane.display();
     this.popMatrix();
 
-    // In the display method before rendering panorama
-    this.gl.disable(this.gl.CULL_FACE);
-    this.panorama.display();
-    this.gl.enable(this.gl.CULL_FACE);
 
     // this.sphereMaterial.apply();
     // this.pushMatrix();
     // this.translate(0, 5, 0);
     // this.sphere.display();
     // this.popMatrix();
-
-    this.pushMatrix();
-
-    this.translate(-40, 1, 40); 
-
-    this.scale(10,10,10);
-
-    this.lake.display(); 
-
-    this.popMatrix();
 
     // Draw the building
     this.pushMatrix();
@@ -298,8 +299,8 @@ export class MyScene extends CGFscene {
 
     // Draw the forest
     this.pushMatrix();
-    this.scale(5, 5, 5);
-    this.translate(10, 0, 20);
+    this.scale(this.forestScaleFactor, this.forestScaleFactor, this.forestScaleFactor);
+    this.translate(this.forestPosition.x / this.forestScaleFactor, 0, this.forestPosition.z / this.forestScaleFactor);
     this.forest.display();
     this.popMatrix();
 <<<<<<< HEAD
