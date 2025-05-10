@@ -1,4 +1,4 @@
-import { CGFscene, CGFcamera, CGFaxis , CGFappearance, CGFtexture } from "../lib/CGF.js";
+import { CGFscene, CGFcamera, CGFaxis , CGFappearance, CGFtexture ,CGFshader} from "../lib/CGF.js";
 import { MyPlane } from "./MyPlane.js";
 import { MySphere } from "./mainClasses/MySphere.js";
 import { MyPanorama } from "./mainClasses/MyPanorama.js";
@@ -78,6 +78,8 @@ export class MyScene extends CGFscene {
     this.waterMaterial.setDiffuse(0.4, 0.3, 0.2, 1);
     this.waterMaterial.setSpecular(0.4, 0.3, 0.2, 1);
 
+    this.fireShader = new CGFshader(this.gl, "shaders/fireAnimation.vert", "shaders/fireAnimation.frag");
+
     this.lake = new MyLake(this, 5 , this.waterMaterial); 
 
     this.forest = new MyForest(
@@ -144,6 +146,8 @@ export class MyScene extends CGFscene {
 
   update(t) {
     this.checkKeys();
+
+	  //this.testShaders[6].setUniformsValues({ timeFactor: t / 100 % 100 });
   }
 
   setDefaultAppearance() {
@@ -219,6 +223,11 @@ export class MyScene extends CGFscene {
     this.translate(10, 0, 20);
     this.forest.display();
     this.popMatrix();
+    
+    this.setActiveShader(this.fireShader);
+
+
+    this.setActiveShader(this.defaultShader);
   }
 
   onBuildingPropertyChanged() {
