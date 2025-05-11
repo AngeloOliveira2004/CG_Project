@@ -1,7 +1,6 @@
 #ifdef GL_ES
 precision highp float;
 #endif
-
 attribute vec3 aVertexPosition;
 attribute vec3 aVertexNormal;
 attribute vec2 aTextureCoord;
@@ -14,88 +13,107 @@ varying float vIntensity;
 varying float vHeight;
 varying vec3 vPosition;
 
-// Simple pseudo-random function
-float rand(vec2 co) {
-    return fract(sin(dot(co.xy, vec2(12.9898, 78.233))) * 43758.5453);
+// Improved noise function with better smoothing
+float hash(float n) {
+    return fract(sin(n) * 43758.5453);
 }
 
-// Improved noise function that doesn't rely on texture sampling
-float noise(vec3 p) {
-    vec3 i = floor(p);
-    vec3 f = fract(p);
+float noise(vec3 x) {
+    // Setup grid
+    vec3 p = floor(x);
+    vec3 f = fract(x);
     
-    // Quintic interpolation
-    vec3 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+    // Smooth interpolation function (quintic)
+    f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
     
-    float n000 = rand(i.xy + i.z * 0.1);
-    float n100 = rand((i + vec3(1.0, 0.0, 0.0)).xy + i.z * 0.1);
-    float n010 = rand((i + vec3(0.0, 1.0, 0.0)).xy + i.z * 0.1);
-    float n110 = rand((i + vec3(1.0, 1.0, 0.0)).xy + i.z * 0.1);
-    float n001 = rand(i.xy + (i.z + 1.0) * 0.1);
-    float n101 = rand((i + vec3(1.0, 0.0, 1.0)).xy + (i.z + 1.0) * 0.1);
-    float n011 = rand((i + vec3(0.0, 1.0, 1.0)).xy + (i.z + 1.0) * 0.1);
-    float n111 = rand((i + vec3(1.0, 1.0, 1.0)).xy + (i.z + 1.0) * 0.1);
+    // Grid point indices
+    float n = p.x + p.y * 57.0 + p.z * 113.0;
     
-    // Tri-linear interpolation
-    float nx00 = mix(n000, n100, u.x);
-    float nx10 = mix(n010, n110, u.x);
-    float nx01 = mix(n001, n101, u.x);
-    float nx11 = mix(n011, n111, u.x);
+    // Interpolate between corner values
+    float res = mix(
+        mix(
+            mix(hash(n + 0.0), hash(n + 1.0), f.x),
+            mix(hash(n + 57.0), hash(n + 58.0), f.x),
+            f.y),
+        mix(
+            mix(hash(n + 113.0), hash(n + 114.0), f.x),
+            mix(hash(n + 170.0), hash(n + 171.0), f.x),
+            f.y),
+        f.z);
     
-    float nxy0 = mix(nx00, nx10, u.y);
-    float nxy1 = mix(nx01, nx11, u.y);
+    return res;
+}
+
+// FBM (Fractal Brownian Motion) for more detail in the noise
+float fbm(vec3 x) {
+    float v = 0.0;
+    float a = 0.5;
+    vec3 shift = vec3(100.0);
     
-    return mix(nxy0, nxy1, u.z);
+    // Add noise at different frequencies and amplitudes
+    for (int i = 0; i < 5; ++i) {
+        v += a * noise(x);
+        x = x * 2.0 + shift;
+        a *= 0.5;
+    }
+    
+    return v;
 }
 
 void main() {
     vPosition = aVertexPosition;
-    vHeight = clamp(aVertexPosition.y, 0.0, 1.0);
+    vHeight = smoothstep(0.0, 1.0, aVertexPosition.y);
     
-    // Multi-frequency noise for more organic movement
-    float n1 = noise(vec3(aVertexPosition * 5.0 + timeFactor * 0.5));
-    float n2 = noise(vec3(aVertexPosition * 10.0 + timeFactor * 1.0));
-    float n3 = noise(vec3(aVertexPosition * 20.0 + timeFactor * 2.0));
+    // Base animation time with different speeds
+    float baseTime = timeFactor * 1.5;
     
-    float combinedNoise = n1 * 0.5 + n2 * 0.3 + n3 * 0.2;
+    // Calculate smooth, continuous noise values
+    float fbm1 = fbm(vec3(aVertexPosition.x * 2.0, aVertexPosition.y + baseTime * 0.7, aVertexPosition.z * 2.0));
+    float fbm2 = fbm(vec3(aVertexPosition.x * 3.0 + 17.0, aVertexPosition.y * 1.5 + baseTime * 0.9, aVertexPosition.z * 3.0 + 17.0));
     
-    // Enhanced flame movement with turbulence
-    vec3 displacement = vec3(
-        combinedNoise * 0.5 * pow(vHeight, 2.0),
-        abs(combinedNoise) * 0.4 * vHeight,
-        combinedNoise * 0.5 * vHeight
-    );
+    // Create fluid, non-teleporting displacement
+    vec3 displacement = vec3(0.0);
     
-    // Add upward pulsing that varies with height
-    float pulse = sin(timeFactor * 3.0 + aVertexPosition.x * 5.0) * 
-                 0.2 * smoothstep(0.0, 0.5, vHeight);
-    displacement.y += pulse;
+    // Side-to-side movement (more pronounced at the top)
+    displacement.x = sin(baseTime * 1.7 + aVertexPosition.y * 3.0 + fbm1 * 5.0) * 0.15 * vHeight;
     
-    // Apply more movement at the edges
-    float edgeFactor = length(aVertexPosition.xz) / 0.5;
-    displacement.xz *= mix(0.8, 1.5, edgeFactor);
+    // Forward/backward movement
+    displacement.z = cos(baseTime * 1.5 + aVertexPosition.y * 2.5 + fbm2 * 5.0) * 0.15 * vHeight;
     
-    // Scale vertices with height-based adjustment
-    vec3 scaledPosition = aVertexPosition * 1.5;
+    // Vertical stretching/pulsing (subtle)
+    float verticalPulse = sin(baseTime * 0.5 + fbm1 * 3.0) * 0.1 + 0.9;
     
-    // Apply slight twist based on height and time
-    float twistAngle = vHeight * 0.5 * sin(timeFactor * 1.2);
-    float cosA = cos(twistAngle);
-    float sinA = sin(twistAngle);
+    // Apply smooth height variation that preserves the base position
+    vec3 scaledPosition = aVertexPosition;
+    scaledPosition.y *= mix(1.0, verticalPulse + fbm2 * 0.3, vHeight);
+    
+    // Apply continuous twist (more pronounced at the top)
+    float twistFactor = vHeight * sin(baseTime * 0.8 + fbm1 * 2.0) * 0.6;
+    float cosT = cos(twistFactor);
+    float sinT = sin(twistFactor);
+    
     vec3 twistedPos = scaledPosition;
-    twistedPos.x = scaledPosition.x * cosA - scaledPosition.z * sinA;
-    twistedPos.z = scaledPosition.x * sinA + scaledPosition.z * cosA;
+    twistedPos.x = scaledPosition.x * cosT - scaledPosition.z * sinT;
+    twistedPos.z = scaledPosition.x * sinT + scaledPosition.z * cosT;
     
-    vec3 animatedPosition = twistedPos + displacement;
+    // Combine all transformations
+    vec3 finalPosition = twistedPos + displacement;
     
-    // Texture coordinates with subtle movement
+    // Add subtle thickness variation (outward bulging)
+    finalPosition.xz *= 1.0 + 0.2 * sin(baseTime * 2.0 + aVertexPosition.y * 5.0) * vHeight;
+    
+    // Enhanced flickering at the edges
+    float edgeFactor = length(aVertexPosition.xz);
+    float edgeFlicker = fbm(vec3(edgeFactor * 10.0, baseTime * 3.0, 0.0)) * vHeight;
+    finalPosition.xz += finalPosition.xz * edgeFlicker * 0.15;
+    
+    // Animate texture coordinates for subtle internal movement
     vTextureCoord = aTextureCoord;
-    vTextureCoord.x += sin(timeFactor * 0.3 + aVertexPosition.y * 3.0) * 0.02;
-    vTextureCoord.y += cos(timeFactor * 0.4 + aVertexPosition.x * 2.0) * 0.03;
+    vTextureCoord.x += sin(baseTime * 0.8 + vHeight * 4.0) * 0.03;
+    vTextureCoord.y += cos(baseTime * 0.7 + fbm1 * 2.0) * 0.04;
     
-    // More dynamic intensity calculation
-    vIntensity = 0.8 + 0.2 * sin(timeFactor * 5.0 + aVertexPosition.y * 8.0);
-    vIntensity *= 0.9 + 0.1 * noise(vec3(aVertexPosition * 3.0 + timeFactor * 0.7));
+    // Vary intensity based on height and time for flickering effect
+    vIntensity = 0.7 + 0.3 * fbm(vec3(vHeight * 5.0, baseTime * 2.0, fbm2 * 3.0));
     
-    gl_Position = uPMatrix * uMVMatrix * vec4(animatedPosition, 1.0);
+    gl_Position = uPMatrix * uMVMatrix * vec4(finalPosition, 1.0);
 }
