@@ -331,69 +331,111 @@ export class MyTree extends CGFobject {
   }
 
   update(t) {
-  // Update shader time factor
-  if (this.isOnFire && this.fireAnimationShader) {
-    // Pass time to shader with appropriate scaling
-    this.fireAnimationShader.setUniformsValues({ 
-      timeFactor: t / 1000.0 % 100
-    });
-    
-    // Update fire animation properties every second or so
-    const currentTime = Date.now();
-    if (currentTime - this.lastUpdateTime > this.updateInterval) {
-      this.lastUpdateTime = currentTime;
-      this.updateFireAnimation();
+    if (this.isOnFire && this.fireAnimationShader) {
+      // Calculate dynamic parameters based on time
+      const pulse = 0.5 + 0.3 * Math.sin(t / 800);
+      const chaos = 0.7 + 0.3 * Math.sin(t / 1200);
+      
+      // Update shader with deformation parameters
+      this.fireAnimationShader.setUniformsValues({
+        timeFactor: t / 1000.0,
+        flameWaviness: pulse * 1.5,  // Overall deformation amount
+        flameSpeed: 1.0 + pulse * 0.5,  // Animation speed
+        flameChaos: chaos  // Randomness factor
+      });
+      
+      // Update individual fire instances
+      this.updateFireInstances(t);
     }
   }
-}
-
-// New method to add to MyTree class for more dynamic fire animation
-updateFireAnimation() {
-  // Only update if the tree is on fire
-  if (!this.isOnFire) return;
   
-  // Randomly update some fire instances for more dynamic effect
-  for (let i = 0; i < this.fireInstances.length; i++) {
-    if (Math.random() < 0.3) { // 30% chance to update each fire instance
+  updateFireInstances(t) {
+    const baseTime = t / 1000;
+    
+    for (let i = 0; i < this.fireInstances.length; i++) {
       const instance = this.fireInstances[i];
       
-      // Slightly modify position for more organic movement
-      const positionVariation = 0.05;
-      instance.xOffset += (Math.random() - 0.5) * positionVariation;
-      instance.zOffset += (Math.random() - 0.5) * positionVariation;
+      // Create unique deformation pattern for each instance
+      const seed = i * 100;
+      const instanceTime = baseTime * (0.8 + 0.4 * this.noise(seed));
       
-      // Vary animation parameters
-      instance.animSpeed = 0.3 + Math.random() * 0.5;
+      // Dynamic properties
+      instance.deformation = {
+        offsetX: Math.sin(instanceTime * 1.7 + seed) * 0.2,
+        offsetY: Math.cos(instanceTime * 1.2 + seed) * 0.1,
+        stretchX: 1.0 + Math.sin(instanceTime * 2.1) * 0.3,
+        stretchY: 1.2 + Math.cos(instanceTime * 1.5) * 0.4,
+        chaos: 0.5 + 0.3 * this.noise(seed + baseTime)
+      };
       
-      // Occasionally change scale
-      if (Math.random() < 0.2) {
-        const scaleVariation = 0.1;
-        instance.scale += (Math.random() - 0.5) * scaleVariation;
-        // Ensure scale stays within reasonable bounds
-        instance.scale = Math.max(0.2, Math.min(0.5, instance.scale));
-      }
-      
-      // Occasionally change texture
-      if (Math.random() < 0.15) {
-        instance.textureIndex = Math.floor(Math.random() * this.fireTextures.length);
+      // Pass to shader if using instance-specific uniforms
+      if (this.fireAnimationShader) {
+        this.fireAnimationShader.setUniformsValues({
+          instanceOffset: [instance.deformation.offsetX, instance.deformation.offsetY],
+          instanceStretch: [instance.deformation.stretchX, instance.deformation.stretchY],
+          instanceChaos: instance.deformation.chaos
+        });
       }
     }
   }
   
-  // Chance to add new fire instances or remove old ones for dynamic effect
-  if (Math.random() < 0.2 && this.fireInstances.length < this.numFireTriangles + 5) {
-    // Add a new fire instance
-    if (Math.random() < 0.4) {
-      this.addTrunkFire();
-    } else {
-      this.addFoliageFire();
-    }
-  } else if (Math.random() < 0.1 && this.fireInstances.length > this.numFireTriangles - 5) {
-    // Remove a random fire instance
-    const indexToRemove = Math.floor(Math.random() * this.fireInstances.length);
-    this.fireInstances.splice(indexToRemove, 1);
+  // Simple noise function for JavaScript
+  noise(seed) {
+    const x = Math.sin(seed) * 43758.5453;
+    return x - Math.floor(x);
   }
-}
+  
+  // Handles the actual shape deformation of fire instances
+  updateFireDeformation(instance, params, globalPulse) {
+    // Calculate deformation factors
+    const pulseFactor = 0.8 + 0.2 * Math.sin(params.time * 3);
+    const swayFactor = Math.sin(params.time * 2 + params.seed) * 0.2;
+    const stretchFactor = 1.0 + 0.3 * Math.sin(params.time * 1.5 + params.seed * 1.3);
+    
+    // Apply deformation to the instance
+    instance.deformation = {
+      // Base scale with pulsing effect
+      baseScale: (0.3 + 0.1 * params.heightFactor) * globalPulse,
+      // Horizontal stretching (more at top)
+      stretchX: 1.0 + 0.5 * params.heightFactor * stretchFactor,
+      // Vertical stretching (pulsing)
+      stretchY: 1.2 + 0.3 * pulseFactor,
+      // Side-to-side sway
+      swayX: swayFactor,
+      // Front-to-back sway
+      swayZ: Math.cos(params.time * 1.8 + params.seed) * 0.15,
+      // Random flicker intensity
+      flicker: 0.8 + 0.2 * Math.sin(params.time * 10 + params.seed)
+    };
+    
+    // Pass deformation to shader
+    if (this.fireAnimationShader) {
+      this.fireAnimationShader.setUniformsValues({
+        deformation: [
+          instance.deformation.stretchX,
+          instance.deformation.stretchY,
+          instance.deformation.swayX,
+          instance.deformation.swayZ
+        ],
+        flickerIntensity: instance.deformation.flicker
+      });
+    }
+  }
+  
+  // Manages fire instance population dynamically
+  manageFirePopulation(t) {
+    const timeFactor = Math.sin(t/5000);
+    const spawnChance = 0.1 + 0.05 * timeFactor;
+    const despawnChance = 0.05 - 0.02 * timeFactor;
+    
+    if (Math.random() < spawnChance && this.fireInstances.length < this.numFireTriangles * 1.5) {
+      Math.random() < 0.6 ? this.addTrunkFire() : this.addFoliageFire();
+    }
+    else if (Math.random() < despawnChance && this.fireInstances.length > this.numFireTriangles * 0.7) {
+      const index = Math.floor(Math.random() * this.fireInstances.length);
+      this.fireInstances.splice(index, 1);
+    }
+  }
 
   isBurning() {
     return this.isOnFire;
