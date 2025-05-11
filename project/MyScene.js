@@ -84,22 +84,7 @@ export class MyScene extends CGFscene {
     this.fire2Material.setAmbient(0.4, 0.3, 0.2, 1);
     this.fire2Material.setDiffuse(0.4, 0.3, 0.2, 1);
     this.fire2Material.setSpecular(0.4, 0.3, 0.2, 1);
-
-<<<<<<< HEAD
-    this.waterTexture = new CGFtexture(this, "textures/waterTexture/waterTex.jpg");
-    this.waterMaterial = new CGFappearance(this);
-    this.waterMaterial.setTexture(this.waterTexture);
-    this.waterMaterial.setTextureWrap('REPEAT', 'REPEAT');
-    this.waterMaterial.setAmbient(0.4, 0.3, 0.2, 1);
-    this.waterMaterial.setDiffuse(0.4, 0.3, 0.2, 1);
-    this.waterMaterial.setSpecular(0.4, 0.3, 0.2, 1);
-
-    this.fireShader = new CGFshader(this.gl, "shaders/fireAnimation.vert", "shaders/fireAnimation.frag");
-
-    this.lake = new MyLake(this, 5 , this.waterMaterial); 
-
-=======
->>>>>>> origin/helicopter
+    
     this.forest = new MyForest(
       this, 
       4, 5, 15, 15, 8, 15, 0.6, 1.2, 0.7, 10, [
@@ -235,12 +220,14 @@ export class MyScene extends CGFscene {
     this.previousTime = t;
 
     this.checkKeys();
-<<<<<<< HEAD
+    this.helicopter.update(delta_t);
+    
+    for(let i = 0; i < this.forest.trees.length; i++) {
+      let tree = this.forest.trees[i].tree;
 
-	  //this.testShaders[6].setUniformsValues({ timeFactor: t / 100 % 100 });
-=======
-    this.helicopter.update(delta_t);  
->>>>>>> origin/Fire_and_Lake
+      tree.update(delta_t);
+    }
+
   }
 
   setDefaultAppearance() {
@@ -303,19 +290,11 @@ export class MyScene extends CGFscene {
     this.translate(this.forestPosition.x / this.forestScaleFactor, 0, this.forestPosition.z / this.forestScaleFactor);
     this.forest.display();
     this.popMatrix();
-<<<<<<< HEAD
-    
-    this.setActiveShader(this.fireShader);
-
-
-    this.setActiveShader(this.defaultShader);
-=======
 
     this.pushMatrix();
     this.translate(this.lakePosition.x , 0.1, this.lakePosition.z);
     this.lake.display();
     this.popMatrix();
->>>>>>> origin/Fire_and_Lake
   }
 
   getAbsoluteGroundY() {

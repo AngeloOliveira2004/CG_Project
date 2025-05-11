@@ -1,4 +1,4 @@
-import { CGFobject, CGFappearance, CGFtexture } from "../../lib/CGF.js";
+import { CGFobject, CGFshader} from "../../lib/CGF.js";
 import { MyCylinder } from "../auxiliaryClasses/MyCylinder.js";
 import { MyPyramid } from "../auxiliaryClasses/MyPyramid.js";
 import { MyFire } from "../mainClasses/MyFire.js";
@@ -44,6 +44,8 @@ export class MyTree extends CGFobject {
       this.fireInstances = [];
       this.initFireInstances();
     }
+    
+    this.fireAnimationShader = new CGFshader(this.scene.gl, "shaders/fireAnimation.vert", "shaders/fireAnimation.frag");
     
     this.initMaterials();
     this.initObjects();
@@ -94,9 +96,11 @@ export class MyTree extends CGFobject {
   initFireInstances() {
     this.fireInstances = []; // Clear existing instances
     
+    // Increase the number of fire instances for a more intense fire
+    this.numFireTriangles = 25 + Math.floor(Math.random() * 15);
+    
     for (let i = 0; i < this.numFireTriangles; i++) {
-      // Determine if this fire should be on the trunk or foliage
-      const onTrunk = Math.random() < 0.4; // 40% on trunk, 60% on foliage
+      const onTrunk = Math.random() < 0.45; // 45% on trunk, 55% on foliage
       
       if (onTrunk) {
         this.addTrunkFire();
@@ -251,49 +255,154 @@ export class MyTree extends CGFobject {
       this.scene.popMatrix();
     }
     
-    // Draw fire triangles - now with smooth animation applied in display
-    if (this.isOnFire && this.fire) {
-      for (const fireInstance of this.fireInstances) {
-        this.scene.pushMatrix();
-        
-        // Position the fire with subtle animation
-        const xAnim = Math.sin(this.time * 0.002 + fireInstance.animPhase) * 0.05;
-        const yAnim = Math.sin(this.time * 0.001 + fireInstance.animPhase) * 0.08;
-        
-        // Apply position with slight animation
-        let yOffset = fireInstance.yOffset;
-        if(yOffset - 5 > 0) {
-          yOffset -= 3.5; // Apply the same offset as in the original
-        }
-        
-        this.scene.translate(
-          fireInstance.xOffset + xAnim, 
-          yOffset + yAnim, 
-          fireInstance.zOffset
-        );
-        
-        // Apply rotations with subtle animation for flickering effect
-        this.scene.rotate(fireInstance.rotX + Math.sin(this.time * 0.003 + fireInstance.animPhase) * 0.1, 1, 0, 0);
-        this.scene.rotate(fireInstance.rotY + Math.sin(this.time * 0.002 + fireInstance.animPhase) * 0.05, 0, 1, 0);
-        this.scene.rotate(fireInstance.rotZ + Math.sin(this.time * 0.004 + fireInstance.animPhase) * 0.1, 0, 0, 1);
-        
-        this.scene.scale(1.5, 1.5, 1.5);
-        
-        // Display the fire triangle with the selected texture
-        const material = this.fireTextures[fireInstance.textureIndex];
-        this.fire.display(material);
-        
-        this.scene.popMatrix();
-      }
-    }
-    
+    this.displayFire();
+
     this.scene.popMatrix();
   }
+
+  displayFire() {
+    if (!this.isOnFire || !this.fire) return;
+    
+    this.scene.pushMatrix();
+
+    // Use fire animation shader
+    this.scene.setActiveShader(this.fireAnimationShader);
+    
+    const currentTime = Date.now() / 1000.0;
+    
+    // Draw fire triangles with improved animation
+    for (const fireInstance of this.fireInstances) {
+      this.scene.pushMatrix();
+      
+      // Calculate time-based animations with instance-specific variations
+      const timeScale = fireInstance.animSpeed;
+      const xAnim = Math.sin(currentTime * 2.0 * timeScale + fireInstance.animPhase) * 0.08;
+      const yAnim = Math.sin(currentTime * 1.5 * timeScale + fireInstance.animPhase * 1.5) * 0.12;
+      const zAnim = Math.cos(currentTime * 1.8 * timeScale + fireInstance.animPhase * 0.7) * 0.06;
+      
+      // Apply position with enhanced animation
+      let yOffset = fireInstance.yOffset;
+      if (yOffset - 5 > 0) {
+        yOffset -= 3.5; // Apply original offset
+      }
+      
+      this.scene.translate(
+        fireInstance.xOffset + xAnim, 
+        yOffset + yAnim, 
+        fireInstance.zOffset + zAnim
+      );
+      
+      // Apply rotations with enhanced animation for more natural flickering
+      const rotSpeed = 0.7 + fireInstance.animSpeed * 0.5;
+      this.scene.rotate(
+        fireInstance.rotX + Math.sin(currentTime * 3.0 * rotSpeed + fireInstance.animPhase) * 0.15, 
+        1, 0, 0
+      );
+      this.scene.rotate(
+        fireInstance.rotY + Math.sin(currentTime * 2.5 * rotSpeed + fireInstance.animPhase * 1.3) * 0.1, 
+        0, 1, 0
+      );
+      this.scene.rotate(
+        fireInstance.rotZ + Math.sin(currentTime * 3.2 * rotSpeed + fireInstance.animPhase * 0.8) * 0.12, 
+        0, 0, 1
+      );
+      
+      // Scale with slight pulsing effect
+      const scaleBase = fireInstance.scale || 1.5;
+      const scalePulse = 1.0 + Math.sin(currentTime * 2.2 * timeScale + fireInstance.animPhase) * 0.1;
+      this.scene.scale(
+        scaleBase * scalePulse, 
+        scaleBase * (1.0 + Math.abs(scalePulse - 1.0) * 0.5), // Extra vertical stretch 
+        scaleBase * scalePulse
+      );
+      
+      // Display the fire triangle with the selected texture
+      const material = this.fireTextures[fireInstance.textureIndex];
+      this.fire.display(material);
+  
+      
+      this.scene.popMatrix();
+    }
+    
+    // Reset shader
+    this.scene.setActiveShader(this.scene.defaultShader);
+
+    this.scene.popMatrix();
+  }
+
+  update(t) {
+  // Update shader time factor
+  if (this.isOnFire && this.fireAnimationShader) {
+    // Pass time to shader with appropriate scaling
+    this.fireAnimationShader.setUniformsValues({ 
+      timeFactor: t / 1000.0 % 100
+    });
+    
+    // Update fire animation properties every second or so
+    const currentTime = Date.now();
+    if (currentTime - this.lastUpdateTime > this.updateInterval) {
+      this.lastUpdateTime = currentTime;
+      this.updateFireAnimation();
+    }
+  }
+}
+
+// New method to add to MyTree class for more dynamic fire animation
+updateFireAnimation() {
+  // Only update if the tree is on fire
+  if (!this.isOnFire) return;
+  
+  // Randomly update some fire instances for more dynamic effect
+  for (let i = 0; i < this.fireInstances.length; i++) {
+    if (Math.random() < 0.3) { // 30% chance to update each fire instance
+      const instance = this.fireInstances[i];
+      
+      // Slightly modify position for more organic movement
+      const positionVariation = 0.05;
+      instance.xOffset += (Math.random() - 0.5) * positionVariation;
+      instance.zOffset += (Math.random() - 0.5) * positionVariation;
+      
+      // Vary animation parameters
+      instance.animSpeed = 0.3 + Math.random() * 0.5;
+      
+      // Occasionally change scale
+      if (Math.random() < 0.2) {
+        const scaleVariation = 0.1;
+        instance.scale += (Math.random() - 0.5) * scaleVariation;
+        // Ensure scale stays within reasonable bounds
+        instance.scale = Math.max(0.2, Math.min(0.5, instance.scale));
+      }
+      
+      // Occasionally change texture
+      if (Math.random() < 0.15) {
+        instance.textureIndex = Math.floor(Math.random() * this.fireTextures.length);
+      }
+    }
+  }
+  
+  // Chance to add new fire instances or remove old ones for dynamic effect
+  if (Math.random() < 0.2 && this.fireInstances.length < this.numFireTriangles + 5) {
+    // Add a new fire instance
+    if (Math.random() < 0.4) {
+      this.addTrunkFire();
+    } else {
+      this.addFoliageFire();
+    }
+  } else if (Math.random() < 0.1 && this.fireInstances.length > this.numFireTriangles - 5) {
+    // Remove a random fire instance
+    const indexToRemove = Math.floor(Math.random() * this.fireInstances.length);
+    this.fireInstances.splice(indexToRemove, 1);
+  }
+}
 
   isBurning() {
     return this.isOnFire;
   }
   
+  getShader() {
+    return this.fireAnimationShader;
+  }
+
   extinguish() {
     this.isOnFire = false;
   }
