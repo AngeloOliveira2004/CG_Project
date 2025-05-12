@@ -17,6 +17,19 @@ export class MyBuilding extends CGFobject {
         this.sign = new MyWindow(scene, 1.5, 0.6, signTexture);
         this.heliport = new MyWindow(scene, 0.6, 0.6, heliportTexture);
 
+        this.heliportState = "idle"; // or "up" / "down"
+        this.lastSwitchTime = 0;
+        this.textureBlinkInterval = 400;
+        this.currentHeliportTexture = 0;
+
+        // Load all three textures
+        this.heliportTextures = {
+            H: heliportTexture, // original "H"
+            UP: new CGFtexture(scene, 'textures/helicopterTexture/heliportUP.jpg'),
+            DOWN: new CGFtexture(scene, 'textures/helicopterTexture/heliportDOWN.jpg')
+        };
+
+
         // Appearance for the building color
         this.buildingAppearance = new CGFappearance(scene);
         this.buildingAppearance.setAmbient(
@@ -143,5 +156,29 @@ export class MyBuilding extends CGFobject {
                 return 'textures/windowTextures/window3.jpg';
         }
     }
+
+    update(t) {
+        if (this.heliportState === "idle") return;
+    
+        if (t - this.lastSwitchTime > this.textureBlinkInterval) {
+            this.lastSwitchTime = t;
+    
+            this.currentHeliportTexture = 1 - this.currentHeliportTexture;
+    
+            if (this.heliportState === "takeoff") {
+                this.heliport.updateTexture(this.currentHeliportTexture === 0 ? this.heliportTextures.H : this.heliportTextures.UP);
+            } else if (this.heliportState === "landing") {
+                this.heliport.updateTexture(this.currentHeliportTexture === 0 ? this.heliportTextures.H : this.heliportTextures.DOWN);
+            }
+        }
+    }
+
+    setHeliportState(state) {
+        this.heliportState = state;
+        this.lastSwitchTime = 0;
+        this.currentHeliportTexture = 0;
+        this.heliport.updateTexture(this.heliportTextures.H);
+    }    
+    
     
 }

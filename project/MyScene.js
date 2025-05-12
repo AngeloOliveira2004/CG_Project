@@ -255,13 +255,13 @@ export class MyScene extends CGFscene {
 
     this.checkKeys();
     this.helicopter.update(delta_t);
+    this.building.update(t);
     
     for(let i = 0; i < this.forest.trees.length; i++) {
       let tree = this.forest.trees[i].tree;
 
       tree.update(delta_t);
     }
-
   }
 
   setDefaultAppearance() {
@@ -378,6 +378,15 @@ export class MyScene extends CGFscene {
       this.forest.extinguishAllFires();
     }
   }
+
+  stopAllSounds() {
+    for (const key in this.sounds) {
+      const sound = this.sounds[key];
+      sound.pause();
+      sound.currentTime = 0;
+    }
+  }
+  
 
 
 }

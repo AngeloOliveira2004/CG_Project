@@ -78,11 +78,16 @@ export class MyHeli extends CGFobject {
         }
 
         if (this.state === "TAKING_OFF") {
+            if (this.scene.building.heliportState !== "takeoff") {
+                this.setHeliportState("takeoff");
+            }
+
             this.position.y += this.takeOffAndLandingSpeed * this.speedFactor * delta_t;
     
             if (this.position.y >= this.targetTakeOffHeight) {
                 this.position.y = this.targetTakeOffHeight;
                 this.state = "MOVING";
+                this.setHeliportState("idle");
             }
         }
         else if (this.state === "MOVING") {
@@ -125,6 +130,7 @@ export class MyHeli extends CGFobject {
                     this.velocity = { x: 0, y: -this.takeOffAndLandingSpeed * this.speedFactor, z: 0 };
                     this.readyToReturn = false;
                     this.state = "LANDING";
+                    this.setHeliportState("landing");
                 }
             }
         }        
@@ -142,6 +148,8 @@ export class MyHeli extends CGFobject {
                 this.velocity = { x: 0, y: 0, z: 0 };
                 this.state = "LANDED";
                 this.heliceRotationSpeed = 0.1; // Reset rotation speed
+                this.setHeliportState("idle");
+                this.scene.stopAllSounds();
             }
         }
         else if (this.state === "DESCENDING_TO_LOAD") {
@@ -446,4 +454,11 @@ export class MyHeli extends CGFobject {
             this.waterDrop.display();
         }
     }
+    
+    setHeliportState(state) {
+        if (this.scene.building && typeof this.scene.building.setHeliportState === 'function') {
+            this.scene.building.setHeliportState(state);
+        }
+    }
+    
 }
