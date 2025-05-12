@@ -54,7 +54,6 @@ export class MyScene extends CGFscene {
     this.forestWidth = 15 * this.forestScaleFactor;
     this.forestDepth = 15 * this.forestScaleFactor;
 
-    
     this.scaleBuilding = 10;
     this.translationBuilding = -5;
 
@@ -124,6 +123,8 @@ export class MyScene extends CGFscene {
     };
 
     this.missionStarted = false;
+    this.soundsActivated = true;
+    this.sounds.turnOnHeli.loop = true;
 
   }
   initLights() {
@@ -193,17 +194,23 @@ export class MyScene extends CGFscene {
 
     if (this.gui.isKeyPressed("KeyP")) {
       if (this.helicopter.state == "LANDED") {
-        this.sounds.heliStart.play();
+
+        this.playSound(this.sounds.heliStart);
+
+        setTimeout(() => {
+          this.playSound(this.sounds.turnOnHeli);
+        }, 3000);
+
         this.helicopter.state = "TAKING_OFF";
       }
-
-      if(this.helicopter.state == "LOADING") {
-        if(this.missionStarted) {
-          this.sounds.loadBucket.play();
+    
+      if (this.helicopter.state == "LOADING") {
+        if (this.missionStarted) {
+          this.playSound(this.sounds.loadBucket);
         }
         this.helicopter.state = "TAKING_OFF_WITH_WATER";
       }
-    }    
+    }       
 
     if (this.gui.isKeyPressed("KeyL")) {
       const overLake = this.helicopter.isHelicopterOverLake(this);
@@ -220,13 +227,13 @@ export class MyScene extends CGFscene {
     if (this.gui.isKeyPressed("KeyO")) {
       if (this.helicopter.bucketIsFilled() && this.helicopter.isHelicopterOverForest(this) && this.forest.isBurning()) {
         this.helicopter.emptyBucket();
-        this.sounds.waterDrop.play();
+        this.playSound(this.sounds.waterDrop);
         this.helicopter.startWaterDrop();
         this.forest.extinguishAllFires();
 
         if(this.missionStarted){
           setTimeout(() => {
-            this.sounds.missionAccomplished.play();
+            this.playSound(this.sounds.missionAccomplished);
           }, 7000);
         }
 
@@ -343,9 +350,19 @@ export class MyScene extends CGFscene {
     this.helicopter.updateHeli(this.helicopterControls);
   }
 
+  playSound(sound){
+    if (this.soundsActivated) {
+        try {
+            sound.play();
+        } catch (e) {
+            console.warn("Error playing sound:", e);
+        }
+    }
+  }
+
   startMission() {
     try {
-        this.sounds.missionStarted.play();
+        this.playSound(this.sounds.missionStarted);
         this.missionStarted = true;
     } catch (e) {
         console.warn("Error playing mission sound:", e);

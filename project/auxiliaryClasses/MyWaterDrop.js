@@ -28,7 +28,6 @@ export class MyWaterDrop extends CGFobject {
     }
 
     update(dt) {
-        console.log(this.y);
         if (this.state === "FALLING") {
             this.y -= dt * this.gravity;
             if (this.y <= this.scene.getAbsoluteGroundY()) {
