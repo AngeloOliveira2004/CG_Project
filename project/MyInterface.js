@@ -27,8 +27,12 @@ export class MyInterface extends CGFinterface {
         const missionFolder = this.gui.addFolder('🎖️ Mission Settings')
         missionFolder.open(); // Optional: start with it open
 
+        const fireFolder = this.gui.addFolder('🔥 Fire Settings');
+        fireFolder.open(); // Optional: start with it open
+
         const settingsFolder = this.gui.addFolder('⚙️ Settings');
         settingsFolder.open(); // Optional: start with it open
+        
 
         this.scene.controls = {
             buildingWidth: 15,      // Initial value for building width
@@ -78,7 +82,6 @@ export class MyInterface extends CGFinterface {
 
         
         // Fire settings
-        const fireFolder = this.gui.addFolder('🔥 Fire Settings');
 
         fireFolder.add(this.scene.fireControls, 'fireTrees').name('Set fire to trees').onChange(this.scene.onFirePropertyChanged.bind(this.scene));
 

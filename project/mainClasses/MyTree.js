@@ -97,10 +97,10 @@ export class MyTree extends CGFobject {
     this.fireInstances = []; // Clear existing instances
     
     // Increase the number of fire instances for a more intense fire
-    this.numFireTriangles = 25 + Math.floor(Math.random() * 15);
+    this.numFireTriangles = 6 + Math.floor(Math.random() * 15);
     
     for (let i = 0; i < this.numFireTriangles; i++) {
-      const onTrunk = Math.random() < 0.45; // 45% on trunk, 55% on foliage
+      const onTrunk = Math.random() < 0.20; // 45% on trunk, 55% on foliage
       
       if (onTrunk) {
         this.addTrunkFire();
@@ -331,23 +331,34 @@ export class MyTree extends CGFobject {
   }
 
   update(t) {
+    this.time = t;
+  
     if (this.isOnFire && this.fireAnimationShader) {
-      // Calculate dynamic parameters based on time
-      const pulse = 0.5 + 0.3 * Math.sin(t / 800);
-      const chaos = 0.7 + 0.3 * Math.sin(t / 1200);
-      
-      // Update shader with deformation parameters
-      this.fireAnimationShader.setUniformsValues({
-        timeFactor: t / 1000.0,
-        flameWaviness: pulse * 1.5,  // Overall deformation amount
-        flameSpeed: 1.0 + pulse * 0.5,  // Animation speed
-        flameChaos: chaos  // Randomness factor
-      });
-      
-      // Update individual fire instances
-      this.updateFireInstances(t);
+      const now = t;
+      if (now - this.lastUpdateTime > this.updateInterval) {
+        this.lastUpdateTime = now;
+  
+        const pulse = 0.5 + 0.3 * Math.sin(t / 800);
+        const chaos = 0.7 + 0.3 * Math.sin(t / 1200);
+  
+        // Cache and only update if changed
+        if (this.lastPulse !== pulse || this.lastChaos !== chaos) {
+          this.fireAnimationShader.setUniformsValues({
+            timeFactor: t / 1000.0,
+            flameWaviness: pulse * 1.5,
+            flameSpeed: 1.0 + pulse * 0.5,
+            flameChaos: chaos
+          });
+          this.lastPulse = pulse;
+          this.lastChaos = chaos;
+        }
+      }
+  
+      this.manageFirePopulation(t);
     }
   }
+  
+  
   
   updateFireInstances(t) {
     const baseTime = t / 1000;
@@ -367,15 +378,6 @@ export class MyTree extends CGFobject {
         stretchY: 1.2 + Math.cos(instanceTime * 1.5) * 0.4,
         chaos: 0.5 + 0.3 * this.noise(seed + baseTime)
       };
-      
-      // Pass to shader if using instance-specific uniforms
-      if (this.fireAnimationShader) {
-        this.fireAnimationShader.setUniformsValues({
-          instanceOffset: [instance.deformation.offsetX, instance.deformation.offsetY],
-          instanceStretch: [instance.deformation.stretchX, instance.deformation.stretchY],
-          instanceChaos: instance.deformation.chaos
-        });
-      }
     }
   }
   
@@ -383,43 +385,6 @@ export class MyTree extends CGFobject {
   noise(seed) {
     const x = Math.sin(seed) * 43758.5453;
     return x - Math.floor(x);
-  }
-  
-  // Handles the actual shape deformation of fire instances
-  updateFireDeformation(instance, params, globalPulse) {
-    // Calculate deformation factors
-    const pulseFactor = 0.8 + 0.2 * Math.sin(params.time * 3);
-    const swayFactor = Math.sin(params.time * 2 + params.seed) * 0.2;
-    const stretchFactor = 1.0 + 0.3 * Math.sin(params.time * 1.5 + params.seed * 1.3);
-    
-    // Apply deformation to the instance
-    instance.deformation = {
-      // Base scale with pulsing effect
-      baseScale: (0.3 + 0.1 * params.heightFactor) * globalPulse,
-      // Horizontal stretching (more at top)
-      stretchX: 1.0 + 0.5 * params.heightFactor * stretchFactor,
-      // Vertical stretching (pulsing)
-      stretchY: 1.2 + 0.3 * pulseFactor,
-      // Side-to-side sway
-      swayX: swayFactor,
-      // Front-to-back sway
-      swayZ: Math.cos(params.time * 1.8 + params.seed) * 0.15,
-      // Random flicker intensity
-      flicker: 0.8 + 0.2 * Math.sin(params.time * 10 + params.seed)
-    };
-    
-    // Pass deformation to shader
-    if (this.fireAnimationShader) {
-      this.fireAnimationShader.setUniformsValues({
-        deformation: [
-          instance.deformation.stretchX,
-          instance.deformation.stretchY,
-          instance.deformation.swayX,
-          instance.deformation.swayZ
-        ],
-        flickerIntensity: instance.deformation.flicker
-      });
-    }
   }
   
   // Manages fire instance population dynamically
