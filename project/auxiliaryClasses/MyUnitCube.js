@@ -2,10 +2,11 @@ import { CGFobject, CGFappearance } from '../../lib/CGF.js';
 import { MyQuad } from './MyQuad.js';
 
 export class MyUnitCube extends CGFobject {
-    constructor(scene, color) {
+    constructor(scene, color, useOwnMaterial = true) {
         super(scene);
         this.color = color;
-        this.initMaterial();
+        this.useOwnMaterial = useOwnMaterial;
+        if(useOwnMaterial) this.initMaterial();
         this.initFaces(scene);
     }
 
@@ -30,8 +31,10 @@ export class MyUnitCube extends CGFobject {
     }
 
     display() {
-        this.material.apply();
-
+        if (this.useOwnMaterial && this.material) {
+            this.material.apply();
+        }
+    
         for (const { quad, translate, rotate } of this.faces) {
             this.scene.pushMatrix();
             this.scene.translate(...translate);
@@ -42,7 +45,7 @@ export class MyUnitCube extends CGFobject {
             this.scene.popMatrix();
         }
     }
-
+    
     updateColor(newColor){
         // Normalize colors, since the interface gives colors from 0-255 , instead of 0-1 , so we should normalize them
         const color = newColor;

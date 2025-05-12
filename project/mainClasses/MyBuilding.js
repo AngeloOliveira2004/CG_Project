@@ -1,6 +1,7 @@
 import { CGFobject, CGFappearance, CGFtexture} from '../../lib/CGF.js';
 import { MyUnitCube } from '../auxiliaryClasses/MyUnitCube.js';
 import { MyWindow } from './MyWindow.js';
+import { MyHeliportLight } from './MyHeliportLights.js';
 
 export class MyBuilding extends CGFobject {
     constructor(scene, width, floors, windowsPerFloor, windowTexture, doorTexture, signTexture, heliportTexture, buildingColor) {
@@ -29,7 +30,13 @@ export class MyBuilding extends CGFobject {
             DOWN: new CGFtexture(scene, 'textures/helicopterTexture/heliportDOWN.jpg')
         };
 
-
+        this.heliportLights = [
+            new MyHeliportLight(scene),
+            new MyHeliportLight(scene),
+            new MyHeliportLight(scene),
+            new MyHeliportLight(scene),
+        ];
+        
         // Appearance for the building color
         this.buildingAppearance = new CGFappearance(scene);
         this.buildingAppearance.setAmbient(
@@ -100,8 +107,24 @@ export class MyBuilding extends CGFobject {
         this.heliport.display();
         this.scene.popMatrix();
 
+        // Heliport Lights
+        const heliY = this.floors + 2.05;
+        const offset = 1.5;
 
-        
+        const positions = [
+            [-offset, heliY, -offset],
+            [-offset, heliY,  offset],
+            [ offset, heliY, -offset],
+            [ offset, heliY,  offset],
+        ];
+
+        for (let i = 0; i < 4; i++) {
+            this.scene.pushMatrix();
+            this.scene.translate(...positions[i]);
+            this.scene.scale(0.2, 0.2, 0.2);
+            this.heliportLights[i].display();
+            this.scene.popMatrix();
+        }        
     }
 
     generate_side_modules(width){
@@ -159,7 +182,11 @@ export class MyBuilding extends CGFobject {
 
     update(t) {
         if (this.heliportState === "idle") return;
-    
+
+        for (let light of this.heliportLights) {
+            light.update(t);
+        }
+        
         if (t - this.lastSwitchTime > this.textureBlinkInterval) {
             this.lastSwitchTime = t;
     
@@ -178,6 +205,12 @@ export class MyBuilding extends CGFobject {
         this.lastSwitchTime = 0;
         this.currentHeliportTexture = 0;
         this.heliport.updateTexture(this.heliportTextures.H);
+
+        if (state === "idle") {
+        for (let light of this.heliportLights) {
+            light.reset();
+        }
+        }
     }    
     
     
