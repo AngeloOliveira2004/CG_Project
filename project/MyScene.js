@@ -369,7 +369,15 @@ export class MyScene extends CGFscene {
     } catch (e) {
         console.warn("Error playing mission sound:", e);
     }
-}
+  }
+
+  onFirePropertyChanged(){
+    if(this.fireControls.fireTrees){
+      this.forest.setFire();
+    }else{
+      this.forest.extinguishAllFires();
+    }
+  }
 
 
 }

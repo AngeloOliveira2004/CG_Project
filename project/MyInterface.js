@@ -76,6 +76,12 @@ export class MyInterface extends CGFinterface {
 
         settingsFolder.add(this.scene, 'soundsActivated').name('🔊 Sounds Activated');
 
+        
+        // Fire settings
+        const fireFolder = this.gui.addFolder('🔥 Fire Settings');
+
+        fireFolder.add(this.scene.fireControls, 'fireTrees').name('Set fire to trees').onChange(this.scene.onFirePropertyChanged.bind(this.scene));
+
         this.initKeys();
         
         return true;
