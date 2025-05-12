@@ -31,6 +31,10 @@ export class MyInterface extends CGFinterface {
             buildingColor: [0.92, 0.90, 0.87, 0.1], // Initial building color
         };
 
+        this.scene.fireControls = {
+            fireTrees: true, // Initial value for fire trees
+        }
+
         this.scene.helicopterControls = {
             speedFactor: 1, // Speed factor for helicopter
         };
@@ -57,8 +61,13 @@ export class MyInterface extends CGFinterface {
 
         helicopterFolder.add(this.scene.helicopterControls, 'speedFactor', 0.1, 3).step(0.1).name('Speed Factor').onChange(this.scene.onHelicopterPropertyChanged.bind(this.scene));
 
-        this.initKeys();
+        // Fire settings
+        const fireFolder = this.gui.addFolder('🔥 Fire Settings');
 
+        fireFolder.add(this.scene.fireControls, 'fireTrees').name('Set fire to trees').onChange(this.scene.onFirePropertyChanged.bind(this.scene));
+
+        this.initKeys();
+        
         return true;
     }
 
