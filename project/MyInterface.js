@@ -38,6 +38,10 @@ export class MyInterface extends CGFinterface {
             buildingColor: [0.92, 0.90, 0.87, 0.1], // Initial building color
         };
 
+        this.scene.fireControls = {
+            fireTrees: true, // Initial value for fire trees
+        }
+
         this.scene.helicopterControls = {
             speedFactor: 1, // Speed factor for helicopter
         };
@@ -73,7 +77,7 @@ export class MyInterface extends CGFinterface {
         settingsFolder.add(this.scene, 'soundsActivated').name('🔊 Sounds Activated');
 
         this.initKeys();
-
+        
         return true;
     }
 

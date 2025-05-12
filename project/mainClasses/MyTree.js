@@ -448,6 +448,10 @@ export class MyTree extends CGFobject {
   extinguish() {
     this.isOnFire = false;
   }
-  
-  
+
+  setFire(){
+    this.isOnFire = true;
+    this.initFireInstances();
+  }
+
 }

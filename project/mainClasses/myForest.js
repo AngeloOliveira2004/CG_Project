@@ -123,4 +123,20 @@ export class MyForest extends CGFobject {
       this.scene.popMatrix();
     }
   }
+
+  extinguishAllFires(){
+    for (const tree of this.trees) {
+      if (tree.tree.isBurning()) {
+        tree.tree.extinguish();
+      }
+    }
+  }
+
+  setFire() {
+    for (const tree of this.trees) {
+      if (!tree.tree.isBurning()) {
+        tree.tree.setFire();
+      }
+    }
+  }
 }

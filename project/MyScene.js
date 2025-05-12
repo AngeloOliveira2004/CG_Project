@@ -83,6 +83,8 @@ export class MyScene extends CGFscene {
     this.fire2Material.setAmbient(0.4, 0.3, 0.2, 1);
     this.fire2Material.setDiffuse(0.4, 0.3, 0.2, 1);
     this.fire2Material.setSpecular(0.4, 0.3, 0.2, 1);
+
+    this.fireTrees = false;
     
     this.forest = new MyForest(
       this, 
