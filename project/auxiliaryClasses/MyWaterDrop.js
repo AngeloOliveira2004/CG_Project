@@ -1,4 +1,4 @@
-import { CGFobject } from "../../lib/CGF.js";
+import { CGFobject , CGFappearance, CGFtexture} from "../../lib/CGF.js";
 import { MyCylinder } from "../auxiliaryClasses/MyCylinder.js";
 
 export class MyWaterDrop extends CGFobject {
@@ -12,6 +12,11 @@ export class MyWaterDrop extends CGFobject {
         this.z = 0;
         this.scaleY = 1;
         this.gravity = 30;
+
+        this.waterAppearance = new CGFappearance(scene);
+        this.waterTexture = new CGFtexture(scene, "textures/lakeTexture/waterTex.jpg");
+        this.waterAppearance.setTexture(this.waterTexture);
+        this.waterAppearance.setTextureWrap('REPEAT', 'REPEAT');
     }
 
     reset(x, y, z) {
@@ -49,15 +54,12 @@ export class MyWaterDrop extends CGFobject {
         this.scene.translate(this.x, this.y, this.z);
 
         if (this.state === "SQUASHING") {
-            this.scene.scale(20, 1, 20); // Flattened
+            this.scene.scale(30, 1, 30); // Flattened
         } else {
             this.scene.scale(5, 4, 5); // Normal drop
         }
 
-        // Optional: nice water color
-        this.scene.setDefaultAppearance();
-        this.scene.setAmbient(0.2, 0.4, 1.0, 1.0);
-        this.scene.setDiffuse(0.2, 0.4, 1.0, 1.0);
+        this.waterAppearance.apply();
         this.cylinder.display();
 
         this.scene.popMatrix();
