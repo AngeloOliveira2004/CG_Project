@@ -23,6 +23,10 @@ export class MyInterface extends CGFinterface {
         const helicopterFolder = this.gui.addFolder('🚁 Helicopter Settings')
         helicopterFolder.open(); // Optional: start with it open
 
+        
+        const missionFolder = this.gui.addFolder('🎖️ Mission Settings')
+        missionFolder.open(); // Optional: start with it open
+
         this.scene.controls = {
             buildingWidth: 15,      // Initial value for building width
             floors: 3,              // Initial number of floors
@@ -56,6 +60,9 @@ export class MyInterface extends CGFinterface {
         // Helicopter settings
 
         helicopterFolder.add(this.scene.helicopterControls, 'speedFactor', 0.1, 3).step(0.1).name('Speed Factor').onChange(this.scene.onHelicopterPropertyChanged.bind(this.scene));
+
+        // Mission settings
+        missionFolder.add(this.scene, 'startMission').name('▶️ Start Mission');
 
         this.initKeys();
 

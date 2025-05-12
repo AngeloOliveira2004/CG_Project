@@ -113,6 +113,18 @@ export class MyScene extends CGFscene {
     this.sphereMaterial.setTexture(this.sphereTexture);
     this.sphereMaterial.setTextureWrap('REPEAT', 'REPEAT');
 
+    //Sounds
+    this.sounds = {
+      loadBucket: new Audio("sounds/bucketLoaded.mp3"),
+      turnOnHeli: new Audio("sounds/heliOn.mp3"),
+      missionAccomplished: new Audio("sounds/missionAccomplish.mp3"),
+      missionStarted: new Audio("sounds/missionStarting.mp3"),
+      waterDrop: new Audio("sounds/waterDrop.mp3"),
+      heliStart: new Audio("sounds/heliStart.mp3")
+    };
+
+    this.missionStarted = false;
+
   }
   initLights() {
     this.lights[0].setPosition(200, 200, 200, 1);
@@ -181,10 +193,14 @@ export class MyScene extends CGFscene {
 
     if (this.gui.isKeyPressed("KeyP")) {
       if (this.helicopter.state == "LANDED") {
+        this.sounds.heliStart.play();
         this.helicopter.state = "TAKING_OFF";
       }
 
       if(this.helicopter.state == "LOADING") {
+        if(this.missionStarted) {
+          this.sounds.loadBucket.play();
+        }
         this.helicopter.state = "TAKING_OFF_WITH_WATER";
       }
     }    
@@ -204,8 +220,16 @@ export class MyScene extends CGFscene {
     if (this.gui.isKeyPressed("KeyO")) {
       if (this.helicopter.bucketIsFilled() && this.helicopter.isHelicopterOverForest(this) && this.forest.isBurning()) {
         this.helicopter.emptyBucket();
+        this.sounds.waterDrop.play();
         this.helicopter.startWaterDrop();
         this.forest.extinguishAllFires();
+
+        if(this.missionStarted){
+          setTimeout(() => {
+            this.sounds.missionAccomplished.play();
+          }, 7000);
+        }
+
       }
     }
     
@@ -318,5 +342,15 @@ export class MyScene extends CGFscene {
   onHelicopterPropertyChanged() {
     this.helicopter.updateHeli(this.helicopterControls);
   }
+
+  startMission() {
+    try {
+        this.sounds.missionStarted.play();
+        this.missionStarted = true;
+    } catch (e) {
+        console.warn("Error playing mission sound:", e);
+    }
+}
+
 
 }
