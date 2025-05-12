@@ -3,6 +3,7 @@ import { MyUnitCube } from "../auxiliaryClasses/MyUnitCube.js";
 import { MyCylinder } from "../auxiliaryClasses/MyCylinder.js";
 import { MyBucket } from '../auxiliaryClasses/MyBucket.js';
 import { MySphere } from "./MySphere.js";
+import { MyWaterDrop } from "../auxiliaryClasses/MyWaterDrop.js";
 
 export class MyHeli extends CGFobject {
     constructor(scene, color , x , y , z) {
@@ -60,6 +61,14 @@ export class MyHeli extends CGFobject {
 
         // Bucket
         this.bucket = new MyBucket(scene);
+
+        this.waterDrop = new MyWaterDrop(scene);
+
+        this.waterDropActive = false;
+        this.waterDropY = 0;
+        this.waterDropVelocity = -30; // units per second
+        this.waterDropSquashed = false;
+
     }
 
     update(delta_t) {
@@ -173,6 +182,13 @@ export class MyHeli extends CGFobject {
             this.tilt += Math.sign(tiltDiff) * tiltStep;
         }
 
+        if (this.waterDropActive) {
+            this.waterDrop.update(delta_t);
+            if (this.waterDrop.isFinished()) {
+                this.waterDropActive = false;
+            }
+        }               
+
     }
     
     turn(v) {
@@ -283,7 +299,15 @@ export class MyHeli extends CGFobject {
     emptyBucket() {
         this.bucket.empty();
     }
-      
+
+    startWaterDrop() {
+        this.waterDropActive = true;
+        const dropX = this.position.x;
+        const dropY = this.position.y + 13 - 22;
+        const dropZ = this.position.z;
+        console.log("Drop position: ", dropX, dropY, dropZ);
+        this.waterDrop.reset(dropX, dropY, dropZ);
+    }    
       
     display() {
 
@@ -308,11 +332,10 @@ export class MyHeli extends CGFobject {
             this.scene.scale(5, 4, 5);
 
             this.bucket.display();
-
         
             this.scene.popMatrix();
-        }
-
+        }        
+          
         this.helicopterApperance.apply();
 
         // Skid 1
@@ -418,5 +441,9 @@ export class MyHeli extends CGFobject {
         this.scene.popMatrix();
 
         this.scene.popMatrix(); // Pop the helicopter matrix
+
+        if (this.waterDropActive) {
+            this.waterDrop.display();
+        }
     }
 }

@@ -203,8 +203,9 @@ export class MyScene extends CGFscene {
 
     if (this.gui.isKeyPressed("KeyO")) {
       if (this.helicopter.bucketIsFilled() && this.helicopter.isHelicopterOverForest(this) && this.forest.isBurning()) {
-        this.forest.extinguishAllFires();
         this.helicopter.emptyBucket();
+        this.helicopter.startWaterDrop();
+        this.forest.extinguishAllFires();
       }
     }
     
@@ -251,6 +252,8 @@ export class MyScene extends CGFscene {
     this.axis.display();
 
     this.setDefaultAppearance();
+
+    this.lights[0].update();
 
     // Draw the panorama
     this.panorama.display();
