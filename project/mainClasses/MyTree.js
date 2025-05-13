@@ -110,8 +110,8 @@ export class MyTree extends CGFobject {
     const yPos = heightRatio * this.trunkHeight;
     const angleAround = Math.random() * Math.PI * 2; // 0 to 2π
     
-    const xPos = Math.cos(angleAround) * this.trunkRadius * 1.05; // Slightly offset from surface
-    const zPos = Math.sin(angleAround) * this.trunkRadius * 1.05;
+    const xPos = Math.cos(angleAround) * this.trunkRadius * 0.85; // Slightly offset from surface
+    const zPos = Math.sin(angleAround) * this.trunkRadius * 0.85;
     
     // Random rotation angles for more natural look
     const rotX = Math.random() * Math.PI * 0.5;
@@ -150,7 +150,7 @@ export class MyTree extends CGFobject {
     // Choose a random position around the foliage
     const angleAround = Math.random() * Math.PI * 2;
     const radiusRatio = Math.random(); // How far from center (0-1)
-    const maxRadius = this.trunkRadius * 2.5 * (1 - foliageHeightRatio * 0.6); // Narrower at top
+    const maxRadius = this.trunkRadius * 2.1 * (1 - foliageHeightRatio * 0.6); // Narrower at top
     const radius = maxRadius * radiusRatio;
     
     const xPos = Math.cos(angleAround) * radius;

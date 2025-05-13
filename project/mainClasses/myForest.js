@@ -130,7 +130,13 @@ export class MyForest extends CGFobject {
       const fireInstances = tree.getFireInstances();
   
       this.scene.pushMatrix();
-      this.scene.translate(x, 0, z); // position of tree
+      this.scene.translate(x, 0, z);
+
+      if (tree.axis === 'X') {
+        this.scene.rotate(tree.angle, 1, 0, 0);
+      } else if (tree.axis === 'Z') {
+        this.scene.rotate(tree.angle, 0, 0, 1);
+      }      
   
       for (const fireInstance of fireInstances) {
         this.scene.pushMatrix();
