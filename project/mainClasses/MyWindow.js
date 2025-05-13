@@ -15,12 +15,17 @@ export class MyWindow extends CGFobject {
         this.initBuffers();
     }
 
-    display(){
-         this.scene.pushMatrix();
-         this.windowMaterial.apply();
-         super.display();
-         this.scene.popMatrix();
+    display(useMaterial = true) {
+        this.scene.pushMatrix();
+    
+        if (useMaterial) {
+            this.windowMaterial.apply();
+        }
+    
+        super.display();
+        this.scene.popMatrix();
     }
+    
 
     initBuffers() {
         const halfWidth = this.width / 2;
@@ -60,6 +65,5 @@ export class MyWindow extends CGFobject {
         this.texture = newTexture;
         this.windowMaterial.setTexture(this.texture);
         this.windowMaterial.setTextureWrap('WRAP', 'WRAP');
-        this.windowMaterial.apply();
     }
 }

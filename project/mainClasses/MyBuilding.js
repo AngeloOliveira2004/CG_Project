@@ -1,4 +1,4 @@
-import { CGFobject, CGFappearance, CGFtexture} from '../../lib/CGF.js';
+import { CGFobject, CGFappearance, CGFtexture, CGFshader} from '../../lib/CGF.js';
 import { MyUnitCube } from '../auxiliaryClasses/MyUnitCube.js';
 import { MyWindow } from './MyWindow.js';
 import { MyHeliportLight } from './MyHeliportLights.js';
@@ -22,6 +22,8 @@ export class MyBuilding extends CGFobject {
         this.lastSwitchTime = 0;
         this.textureBlinkInterval = 400;
         this.currentHeliportTexture = 0;
+
+        this.mixFactor = 0.0;
 
         // Load all three textures
         this.heliportTextures = {
@@ -48,6 +50,11 @@ export class MyBuilding extends CGFobject {
         this.buildingAppearance.setDiffuse(...buildingColor);
         this.buildingAppearance.setSpecular(0.1, 0.1, 0.1, 1);
         this.buildingAppearance.setShininess(10);
+
+        this.heliShader = new CGFshader(scene.gl, "shaders/heliportAnimation.vert", "shaders/heliportAnimation.frag");
+        this.heliShader.setUniformsValues({ mixFactor: 0.0 });
+        this.heliShader.setUniformsValues({ uSampler0: 0, uSampler1: 1 }); // liga os samplers às textures
+
     }
 
     getCurrentBuildingHeight() {
@@ -104,7 +111,22 @@ export class MyBuilding extends CGFobject {
         this.scene.translate(0, this.floors + 2.01, 0);
         this.scene.rotate(-Math.PI / 2, 1, 0, 0);
         this.scene.scale(5, 5, 0.1);
-        this.heliport.display();
+
+        this.scene.setActiveShader(this.heliShader);
+
+        this.heliportTextures.H.bind(0);
+        const targetTexture = this.heliportState === "takeoff"
+            ? this.heliportTextures.UP
+            : this.heliportTextures.DOWN;
+        targetTexture.bind(1);
+        
+        this.heliShader.setUniformsValues({
+            mixFactor: this.mixFactor
+        });
+        
+        this.heliport.display(false);
+
+        this.scene.setActiveShader(this.scene.defaultShader);
         this.scene.popMatrix();
 
         // Heliport Lights
@@ -186,25 +208,21 @@ export class MyBuilding extends CGFobject {
         for (let light of this.heliportLights) {
             light.update(t);
         }
+
+        const duration = 100;
+        const elapsed = t - this.lastSwitchTime;
+        this.mixFactor = Math.min(elapsed / duration, 1.0);
+        this.heliShader.setUniformsValues({ mixFactor: this.mixFactor });
         
         if (t - this.lastSwitchTime > this.textureBlinkInterval) {
             this.lastSwitchTime = t;
-    
-            this.currentHeliportTexture = 1 - this.currentHeliportTexture;
-    
-            if (this.heliportState === "takeoff") {
-                this.heliport.updateTexture(this.currentHeliportTexture === 0 ? this.heliportTextures.H : this.heliportTextures.UP);
-            } else if (this.heliportState === "landing") {
-                this.heliport.updateTexture(this.currentHeliportTexture === 0 ? this.heliportTextures.H : this.heliportTextures.DOWN);
-            }
         }
     }
 
     setHeliportState(state) {
         this.heliportState = state;
-        this.lastSwitchTime = 0;
-        this.currentHeliportTexture = 0;
-        this.heliport.updateTexture(this.heliportTextures.H);
+        this.lastSwitchTime = performance.now();
+        this.mixFactor = 0.0;
 
         if (state === "idle") {
         for (let light of this.heliportLights) {
