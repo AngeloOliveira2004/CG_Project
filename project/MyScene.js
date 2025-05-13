@@ -6,6 +6,7 @@ import { MyBuilding } from "./mainClasses/MyBuilding.js";
 import { MyForest } from "./mainClasses/myForest.js";
 import { MyHeli } from "./mainClasses/MyHeli.js";
 import { MyLake } from "./auxiliaryClasses/MyLake.js";
+import { MyFire } from "./mainClasses/MyFire.js";
 
 /**
  * MyScene
@@ -34,6 +35,10 @@ export class MyScene extends CGFscene {
     this.enableTextures(true);
 
     this.setUpdatePeriod(50);
+
+    //Initialize fire shaders
+    this.fireShader = new CGFshader(this.gl, "shaders/fireAnimation.vert", "shaders/fireAnimation.frag");
+    this.fireShader.setUniformsValues({ uSampler: 0 });
 
     //Initialize scene objects
     this.axis = new CGFaxis(this, 20, 1);
@@ -85,6 +90,8 @@ export class MyScene extends CGFscene {
     this.fire2Material.setSpecular(0.4, 0.3, 0.2, 1);
 
     this.fireTrees = false;
+
+    this.sharedFire = new MyFire(this,[this.fire1Texture,this.fire2Texture]);
     
     this.forest = new MyForest(
       this, 
@@ -98,7 +105,9 @@ export class MyScene extends CGFscene {
       1.5, 
       this.leaveMaterial, 
       this.trunkMaterial,
-      [this.fire1Material, this.fire2Material]
+      [this.fire1Material, this.fire2Material],
+      this.fireShader,
+      this.sharedFire
     ); 
     
     //Textures for plane
@@ -325,6 +334,7 @@ export class MyScene extends CGFscene {
     this.scale(this.forestScaleFactor, this.forestScaleFactor, this.forestScaleFactor);
     this.translate(this.forestPosition.x / this.forestScaleFactor, 0, this.forestPosition.z / this.forestScaleFactor);
     this.forest.display();
+    this.forest.displayFires(this.previousTime);
     this.popMatrix();
 
     this.pushMatrix();

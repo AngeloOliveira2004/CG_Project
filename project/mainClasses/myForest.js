@@ -18,6 +18,8 @@ export class MyForest extends CGFobject {
     foliageMaterial,
     trunkMaterial,
     fireTextures,
+    fireShader,
+    sharedFire,
   ) {
     super(scene);
     
@@ -39,7 +41,11 @@ export class MyForest extends CGFobject {
     this.trunkMaterial = trunkMaterial;
 
     this.fireTextures = fireTextures;
+
+    this.fireShader = fireShader;
     
+    this.sharedFire = sharedFire;
+
     this.initTrees(minHeight, maxHeight, minRadius, maxRadius, positionVariance, angleVariance, foliageColors);
   }
   
@@ -79,7 +85,7 @@ export class MyForest extends CGFobject {
           foliageColor: foliageColor,
           foliageMaterial: this.foliageMaterial,
           trunkMaterial: this.trunkMaterial,
-          fireTextures : this.fireTextures,
+          fireTextures : this.fireTextures
         });
         
         // Store the tree with its position
@@ -108,6 +114,83 @@ export class MyForest extends CGFobject {
     }
     return false;
   }
+
+  displayFires(t) {
+    const shader = this.fireShader;
+    const fireObject = this.sharedFire;
+  
+    // Set shader once
+    this.scene.setActiveShader(shader);
+  
+    const currentTime = t / 1000.0;
+  
+    for (const { tree, x, z } of this.trees) {
+      if (!tree.isBurning()) continue;
+  
+      const fireInstances = tree.getFireInstances();
+  
+      this.scene.pushMatrix();
+      this.scene.translate(x, 0, z); // position of tree
+  
+      for (const fireInstance of fireInstances) {
+        this.scene.pushMatrix();
+  
+        // Animation offsets
+        const timeScale = fireInstance.animSpeed;
+        const xAnim = Math.sin(currentTime * 2.0 * timeScale + fireInstance.animPhase) * 0.08;
+        const yAnim = Math.sin(currentTime * 1.5 * timeScale + fireInstance.animPhase * 1.5) * 0.12;
+        const zAnim = Math.cos(currentTime * 1.8 * timeScale + fireInstance.animPhase * 0.7) * 0.06;
+  
+        // Adjust Y offset if it's above certain height (copied logic)
+        let yOffset = fireInstance.yOffset;
+        if (yOffset - 5 > 0) {
+          yOffset -= 3.5;
+        }
+  
+        this.scene.translate(
+          fireInstance.xOffset + xAnim,
+          yOffset + yAnim,
+          fireInstance.zOffset + zAnim
+        );
+  
+        // Rotation flickering
+        const rotSpeed = 0.7 + fireInstance.animSpeed * 0.5;
+        this.scene.rotate(
+          fireInstance.rotX + Math.sin(currentTime * 3.0 * rotSpeed + fireInstance.animPhase) * 0.15,
+          1, 0, 0
+        );
+        this.scene.rotate(
+          fireInstance.rotY + Math.sin(currentTime * 2.5 * rotSpeed + fireInstance.animPhase * 1.3) * 0.1,
+          0, 1, 0
+        );
+        this.scene.rotate(
+          fireInstance.rotZ + Math.sin(currentTime * 3.2 * rotSpeed + fireInstance.animPhase * 0.8) * 0.12,
+          0, 0, 1
+        );
+  
+        // Scaling / pulse
+        const scaleBase = fireInstance.scale || 1.5;
+        const scalePulse = 1.0 + Math.sin(currentTime * 2.2 * timeScale + fireInstance.animPhase) * 0.1;
+        this.scene.scale(
+          scaleBase * scalePulse,
+          scaleBase * (1.0 + Math.abs(scalePulse - 1.0) * 0.5),
+          scaleBase * scalePulse
+        );
+  
+        // Apply material and render shared geometry
+        const material = this.fireTextures[fireInstance.textureIndex];
+        fireObject.display(material);
+  
+        this.scene.popMatrix();
+      }
+  
+      this.scene.popMatrix();
+    }
+  
+    // Restore default shader
+    this.scene.setActiveShader(this.scene.defaultShader);
+  }   
+  
   
   display() {
     // Draw each tree at its position
@@ -121,14 +204,6 @@ export class MyForest extends CGFobject {
       treeObj.tree.display();
       
       this.scene.popMatrix();
-    }
-  }
-
-  extinguishAllFires(){
-    for (const tree of this.trees) {
-      if (tree.tree.isBurning()) {
-        tree.tree.extinguish();
-      }
     }
   }
 

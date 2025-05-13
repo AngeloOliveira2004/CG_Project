@@ -1,7 +1,6 @@
 import { CGFobject, CGFshader} from "../../lib/CGF.js";
 import { MyCylinder } from "../auxiliaryClasses/MyCylinder.js";
 import { MyPyramid } from "../auxiliaryClasses/MyPyramid.js";
-import { MyFire } from "../mainClasses/MyFire.js";
 
 export class MyTree extends CGFobject {
   constructor(scene, {
@@ -12,7 +11,7 @@ export class MyTree extends CGFobject {
     foliageColor = [0, 0.5, 0], // RGB color of foliage
     foliageMaterial,
     trunkMaterial,
-    fireTextures
+    fireTextures,
   } = {}) {
     
     super(scene);
@@ -22,8 +21,6 @@ export class MyTree extends CGFobject {
     this.height = height;
     this.foliageColor = foliageColor;
     this.time = 0;
-    this.lastUpdateTime = 0;
-    this.updateInterval = 1000; // Only update fire properties every 1000ms
 
     // Calculate proportions with slight randomness for natural variation
     this.trunkHeight = 0.8 + Math.random() * 1.5; 
@@ -36,7 +33,6 @@ export class MyTree extends CGFobject {
     this.isOnFire = Math.random() < 0.5; // Randomly set fire state
 
     if (this.isOnFire) {
-      this.fire = new MyFire(this.scene, fireTextures);
       // Setup simplified fire parameters
       // Number of triangles to draw for the fire effect
       this.numFireTriangles = 20 + Math.floor(Math.random() * 10);
@@ -44,8 +40,6 @@ export class MyTree extends CGFobject {
       this.fireInstances = [];
       this.initFireInstances();
     }
-    
-    this.fireAnimationShader = new CGFshader(this.scene.gl, "shaders/fireAnimation.vert", "shaders/fireAnimation.frag");
     
     this.initMaterials();
     this.initObjects();
@@ -97,10 +91,10 @@ export class MyTree extends CGFobject {
     this.fireInstances = []; // Clear existing instances
     
     // Increase the number of fire instances for a more intense fire
-    this.numFireTriangles = 6 + Math.floor(Math.random() * 15);
+    this.numFireTriangles = 20 + Math.floor(Math.random() * 15);
     
     for (let i = 0; i < this.numFireTriangles; i++) {
-      const onTrunk = Math.random() < 0.20; // 45% on trunk, 55% on foliage
+      const onTrunk = Math.random() < 0.20; // 20% on trunk, 80% on foliage
       
       if (onTrunk) {
         this.addTrunkFire();
@@ -254,137 +248,15 @@ export class MyTree extends CGFobject {
       // Sphere display would go here
       this.scene.popMatrix();
     }
-    
-    this.displayFire();
-
-    this.scene.popMatrix();
-  }
-
-  displayFire() {
-    if (!this.isOnFire || !this.fire) return;
-    
-    this.scene.pushMatrix();
-
-    // Use fire animation shader
-    this.scene.setActiveShader(this.fireAnimationShader);
-    
-    const currentTime = Date.now() / 1000.0;
-    
-    // Draw fire triangles with improved animation
-    for (const fireInstance of this.fireInstances) {
-      this.scene.pushMatrix();
-      
-      // Calculate time-based animations with instance-specific variations
-      const timeScale = fireInstance.animSpeed;
-      const xAnim = Math.sin(currentTime * 2.0 * timeScale + fireInstance.animPhase) * 0.08;
-      const yAnim = Math.sin(currentTime * 1.5 * timeScale + fireInstance.animPhase * 1.5) * 0.12;
-      const zAnim = Math.cos(currentTime * 1.8 * timeScale + fireInstance.animPhase * 0.7) * 0.06;
-      
-      // Apply position with enhanced animation
-      let yOffset = fireInstance.yOffset;
-      if (yOffset - 5 > 0) {
-        yOffset -= 3.5; // Apply original offset
-      }
-      
-      this.scene.translate(
-        fireInstance.xOffset + xAnim, 
-        yOffset + yAnim, 
-        fireInstance.zOffset + zAnim
-      );
-      
-      // Apply rotations with enhanced animation for more natural flickering
-      const rotSpeed = 0.7 + fireInstance.animSpeed * 0.5;
-      this.scene.rotate(
-        fireInstance.rotX + Math.sin(currentTime * 3.0 * rotSpeed + fireInstance.animPhase) * 0.15, 
-        1, 0, 0
-      );
-      this.scene.rotate(
-        fireInstance.rotY + Math.sin(currentTime * 2.5 * rotSpeed + fireInstance.animPhase * 1.3) * 0.1, 
-        0, 1, 0
-      );
-      this.scene.rotate(
-        fireInstance.rotZ + Math.sin(currentTime * 3.2 * rotSpeed + fireInstance.animPhase * 0.8) * 0.12, 
-        0, 0, 1
-      );
-      
-      // Scale with slight pulsing effect
-      const scaleBase = fireInstance.scale || 1.5;
-      const scalePulse = 1.0 + Math.sin(currentTime * 2.2 * timeScale + fireInstance.animPhase) * 0.1;
-      this.scene.scale(
-        scaleBase * scalePulse, 
-        scaleBase * (1.0 + Math.abs(scalePulse - 1.0) * 0.5), // Extra vertical stretch 
-        scaleBase * scalePulse
-      );
-      
-      // Display the fire triangle with the selected texture
-      const material = this.fireTextures[fireInstance.textureIndex];
-      this.fire.display(material);
-  
-      
-      this.scene.popMatrix();
-    }
-    
-    // Reset shader
-    this.scene.setActiveShader(this.scene.defaultShader);
 
     this.scene.popMatrix();
   }
 
   update(t) {
     this.time = t;
-  
-    if (this.isOnFire && this.fireAnimationShader) {
-      const now = t;
-      if (now - this.lastUpdateTime > this.updateInterval) {
-        this.lastUpdateTime = now;
-  
-        const pulse = 0.5 + 0.3 * Math.sin(t / 800);
-        const chaos = 0.7 + 0.3 * Math.sin(t / 1200);
-  
-        // Cache and only update if changed
-        if (this.lastPulse !== pulse || this.lastChaos !== chaos) {
-          this.fireAnimationShader.setUniformsValues({
-            timeFactor: t / 1000.0,
-            flameWaviness: pulse * 1.5,
-            flameSpeed: 1.0 + pulse * 0.5,
-            flameChaos: chaos
-          });
-          this.lastPulse = pulse;
-          this.lastChaos = chaos;
-        }
-      }
-  
+    if (this.isOnFire) {
       this.manageFirePopulation(t);
     }
-  }
-  
-  
-  
-  updateFireInstances(t) {
-    const baseTime = t / 1000;
-    
-    for (let i = 0; i < this.fireInstances.length; i++) {
-      const instance = this.fireInstances[i];
-      
-      // Create unique deformation pattern for each instance
-      const seed = i * 100;
-      const instanceTime = baseTime * (0.8 + 0.4 * this.noise(seed));
-      
-      // Dynamic properties
-      instance.deformation = {
-        offsetX: Math.sin(instanceTime * 1.7 + seed) * 0.2,
-        offsetY: Math.cos(instanceTime * 1.2 + seed) * 0.1,
-        stretchX: 1.0 + Math.sin(instanceTime * 2.1) * 0.3,
-        stretchY: 1.2 + Math.cos(instanceTime * 1.5) * 0.4,
-        chaos: 0.5 + 0.3 * this.noise(seed + baseTime)
-      };
-    }
-  }
-  
-  // Simple noise function for JavaScript
-  noise(seed) {
-    const x = Math.sin(seed) * 43758.5453;
-    return x - Math.floor(x);
   }
   
   // Manages fire instance population dynamically
@@ -405,10 +277,6 @@ export class MyTree extends CGFobject {
   isBurning() {
     return this.isOnFire;
   }
-  
-  getShader() {
-    return this.fireAnimationShader;
-  }
 
   extinguish() {
     this.isOnFire = false;
@@ -419,4 +287,7 @@ export class MyTree extends CGFobject {
     this.initFireInstances();
   }
 
+  getFireInstances() {
+    return this.isOnFire ? this.fireInstances : [];
+  }
 }
