@@ -71,6 +71,7 @@ export class MyInterface extends CGFinterface {
         // Helicopter settings
 
         helicopterFolder.add(this.scene.helicopterControls, 'speedFactor', 0.1, 3).step(0.1).name('Speed Factor').onChange(this.scene.onHelicopterPropertyChanged.bind(this.scene));
+        helicopterFolder.add(this.scene, 'followHeliCam').name('Follow Helicopter');
 
         // Mission settings
 

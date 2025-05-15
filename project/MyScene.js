@@ -150,7 +150,7 @@ export class MyScene extends CGFscene {
       Math.PI/2,  // 90 degrees in radians - good starting point for panoramic views
       1,        // Near clipping plane
       5000,       // Far clipping plane - make sure this is larger than your sphere radius
-      vec3.fromValues(0, 0, 150),  // Camera position - starting at center
+      vec3.fromValues(0, 150, 150),  // Camera position - starting at center
       vec3.fromValues(0, 0, 1)  // Look at / target position - looking in -Z direction initially
     );
   }
@@ -272,6 +272,33 @@ export class MyScene extends CGFscene {
 
       tree.update(delta_t);
     }
+
+    if (this.followHeliCam) {
+      const localPos = this.helicopter.position;
+      const orientation = this.helicopter.orientation;
+    
+      // Apply building offset (like in helicopter display)
+      const offsetY = this.building.getCurrentBuildingHeight() * 10;
+      const offsetZ = this.scaleBuilding * this.translationBuilding;
+    
+      const worldPos = {
+        x: localPos.x,
+        y: localPos.y + offsetY,
+        z: localPos.z + offsetZ
+      };
+    
+      const offsetBack = 60;
+      const offsetUp = 80;
+    
+      // Direction vector (local to world)
+      const camX = worldPos.x - offsetBack * Math.sin(orientation);
+      const camY = worldPos.y + offsetUp;
+      const camZ = worldPos.z - offsetBack * Math.cos(orientation);
+    
+      this.camera.setPosition(vec3.fromValues(camX, camY, camZ));
+      this.camera.setTarget(vec3.fromValues(worldPos.x, worldPos.y + 10, worldPos.z));
+    }                 
+
   }
 
   setDefaultAppearance() {

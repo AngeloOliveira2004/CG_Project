@@ -8,6 +8,10 @@ export class MyHeliport extends CGFobject {
         this.scene = scene;
         this.textures = textures;
 
+        this.goingUp = true;
+        this.hasTransition = false;
+        this.forceReturnToH = false;
+
         this.currentAltKey = "UP";
         this.window = new MyWindow(scene, 0.6, 0.6, this.textures.H);
 
@@ -15,31 +19,51 @@ export class MyHeliport extends CGFobject {
         this.shader.setUniformsValues({ uMixFactor: 0 });
 
         this.mixFactor = 0;
-        this.targetMix = 0;
-        this.transitionSpeed = 0.1;
+        this.transitionSpeed = 0.2;
     }
 
     setState(state) {
         if (state === "takeoff") {
             this.currentAltKey = "UP";
-            this.targetMix = 1;
+            this.hasTransition = true;
+            this.forceReturnToH = false;
         } else if (state === "landing") {
             this.currentAltKey = "DOWN";
-            this.targetMix = 1;
+            this.hasTransition = true;
+            this.forceReturnToH = false;
         } else {
-            this.targetMix = 0;
+            this.hasTransition = false;
+            this.forceReturnToH = true; // Trigger return to H
         }
     }
-
 
     update() {
-        if (Math.abs(this.mixFactor - this.targetMix) > 0.01) {
-            this.mixFactor += (this.targetMix - this.mixFactor) * this.transitionSpeed;
-            this.shader.setUniformsValues({ uMixFactor: this.mixFactor });
+        // Case 1: Transition is active (blinking between H and alt)
+        if (this.hasTransition) {
+            const direction = this.goingUp ? 1 : -1;
+            this.mixFactor += direction * this.transitionSpeed * (this.goingUp ? (1 - this.mixFactor) : this.mixFactor);
+
+            if (this.mixFactor >= 0.99) {
+                this.mixFactor = 1;
+                this.goingUp = false;
+            } else if (this.mixFactor <= 0.01) {
+                this.mixFactor = 0;
+                this.goingUp = true;
+            }
         }
+
+        // Case 2: Return back to H when idle
+        else if (this.forceReturnToH && this.mixFactor > 0.01) {
+            this.mixFactor -= this.transitionSpeed * this.mixFactor;
+            if (this.mixFactor < 0.01) {
+                this.mixFactor = 0;
+                this.forceReturnToH = false;
+            }
+        }
+
+        this.shader.setUniformsValues({ uMixFactor: this.mixFactor });
     }
 
-    
     display() {
         this.scene.setActiveShader(this.shader);
 
@@ -53,7 +77,6 @@ export class MyHeliport extends CGFobject {
         });
 
         this.window.display();
-
         this.scene.setActiveShader(this.scene.defaultShader);
     }
 }
