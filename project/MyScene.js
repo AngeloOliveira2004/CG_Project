@@ -140,6 +140,7 @@ export class MyScene extends CGFscene {
   }
   initLights() {
     this.lights[0].setPosition(500, 500, 500, 1);
+    this.lights[0].setAmbient(0.5, 0.5, 0.5, 1);
     this.lights[0].setDiffuse(1.0, 1.0, 1.0, 1.0);
     this.lights[0].enable();
     this.lights[0].update();

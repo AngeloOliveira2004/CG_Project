@@ -334,6 +334,8 @@ export class MyHeli extends CGFobject {
 
         // Bucket
         if (this.state !== "TAKING_OFF" && this.state !== "LANDING" && this.state !== "LANDED") {
+            // Generate the bucket
+
             this.scene.pushMatrix();
         
             this.scene.translate(0, -22, 0);
@@ -342,8 +344,32 @@ export class MyHeli extends CGFobject {
             this.bucket.display();
         
             this.scene.popMatrix();
-        }        
-          
+
+            // Generate the cables holding the bucket
+
+            this.helicopterApperance.apply();
+            
+            this.scene.pushMatrix();
+            this.scene.translate(0, -13, 0);
+                    
+            const cablePositions = [
+                [-3, 0, -3],
+                [-3, 0,  3],
+                [ 3, 0, -3],
+                [ 3, 0,  3],
+            ];
+            
+            for (let pos of cablePositions) {
+                this.scene.pushMatrix();
+                this.scene.translate(pos[0], -4.5, pos[2]);
+                this.scene.scale(0.3, 1, 0.3); // Scale down the cable
+                this.skid.display();
+                this.scene.popMatrix();
+            }
+
+            this.scene.popMatrix();
+        }
+        
         this.helicopterApperance.apply();
 
         // Skid 1
