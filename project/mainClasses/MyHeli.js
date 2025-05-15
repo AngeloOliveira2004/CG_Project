@@ -10,7 +10,7 @@ export class MyHeli extends CGFobject {
         super(scene);
         this.color = color || [0.8, 0.2, 0.2, 1];
         this.state = "LANDED"; // Starting state , helicopter is on top of the building
-        this.targetTakeOffHeight = 10;
+        this.targetTakeOffHeight = 20;
         this.takeOffAndLandingSpeed = 10;
         this.heliceRotationSpeed = 0.1; // Speed of the helice rotation
         this.heliceAngle = 0; // Angle of the helice rotation
