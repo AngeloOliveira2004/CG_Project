@@ -103,7 +103,7 @@ export class MyHeli extends CGFobject {
         
             if (!this.readyToReturn) {
                 // If the helicopter is not ready to return, it should decelerate
-                if (speed > 0.1) {
+                if (speed > 0) {
 
                     this.decelerate(1);
         
@@ -115,10 +115,10 @@ export class MyHeli extends CGFobject {
                 }
             }else {
                 // This is the case when the helicopter is ready to return , we first need to change it's direction to match the heliport direction in direct line
-                this.faceDirection(dx, dz, delta_t);
+
+                if(!this.faceDirection(dx, dz, delta_t)) return;
 
                 if (dist > 5) {
-
                     this.accelerate(1);
         
                     this.position.x += this.velocity.x * delta_t;
@@ -252,8 +252,10 @@ export class MyHeli extends CGFobject {
     
         if (Math.abs(correctedDiff) <= angleStep) {
             this.orientation = targetAngle;
+            return true;
         } else {
             this.orientation += Math.sign(correctedDiff) * angleStep;
+            return false;
         }
     }
 
