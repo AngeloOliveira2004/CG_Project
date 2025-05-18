@@ -34,14 +34,11 @@ export class MyHeli extends CGFobject {
         this.helicopterTexture = new CGFappearance(scene);
         this.helicopterTexture.setTexture(this.texture);
         this.helicopterTexture.setTextureWrap('REPEAT', 'REPEAT');
-        
-    
-        this.secondaryColor = [0.4, 0.1, 0, 1];
 
         // Hull components
         this.body = new MySphere(scene, 10, 16, 8);
         this.skid = new MyCylinder(scene, 50, 8, 20);
-        this.tail = new MyUnitCube(scene, this.secondaryColor); //Used for tail
+        this.tail = new MyUnitCube(scene, [0.4, 0.1, 0, 1]); //Used for tail
         this.helices = new MyUnitCube(scene, this.color); //Used for helices
 
         this.x = x || 0;
@@ -65,9 +62,6 @@ export class MyHeli extends CGFobject {
         this.waterDrop = new MyWaterDrop(scene);
 
         this.waterDropActive = false;
-        this.waterDropY = 0;
-        this.waterDropVelocity = -30; // units per second
-        this.waterDropSquashed = false;
 
     }
 
