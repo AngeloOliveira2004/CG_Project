@@ -111,9 +111,6 @@ export class MyHeli extends CGFobject {
 
                 if(!this.faceDirection(dx, dz, delta_t)) return;
 
-                if(this.prevDist !== undefined && this.prevDist < dist) {dist = 0;}
-                this.prevDist = dist;
-
                 if (dist > 5) {
                     this.accelerate(1);
         
