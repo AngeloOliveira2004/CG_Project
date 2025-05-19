@@ -117,7 +117,7 @@ export class MyScene extends CGFscene {
     this.planeMaterial.setTextureWrap('REPEAT', 'REPEAT');
 
     //Texture for sphere
-    this.sphereTexture = new CGFtexture(this, "textures/earth.jpg"); // ou qualquer textura tua
+    this.sphereTexture = new CGFtexture(this, "textures/earth.jpg");
     this.gl.texParameteri(this.sphereTexture.texture, this.gl.TEXTURE_MAG_FILTER, this.gl.NEAREST);
     this.sphereMaterial = new CGFappearance(this);
     this.sphereMaterial.setTexture(this.sphereTexture);
@@ -177,7 +177,7 @@ export class MyScene extends CGFscene {
 
     if (this.gui.isKeyPressed("KeyA")) {
       if (this.helicopter.state == "MOVING") {
-        this.helicopter.turn(0.05);  // Rodar à esquerda
+        this.helicopter.turn(0.05);  // Rotate left
       }
       text += " A ";
       keysPressed = true;
@@ -185,7 +185,7 @@ export class MyScene extends CGFscene {
 
     if (this.gui.isKeyPressed("KeyD")) {
       if (this.helicopter.state == "MOVING") {
-        this.helicopter.turn(-0.05); // Rodar à direita
+        this.helicopter.turn(-0.05); // Rotate right
       }
       text += " D ";
       keysPressed = true;
@@ -241,7 +241,6 @@ export class MyScene extends CGFscene {
         this.helicopter.emptyBucket();
         this.playSound(this.sounds.waterDrop);
         this.helicopter.startWaterDrop();
-        this.forest.extinguishAllFires();
 
         if(this.missionStarted){
           setTimeout(() => {
@@ -260,7 +259,7 @@ export class MyScene extends CGFscene {
     if (this.previousTime == null)
       this.previousTime = t;
 
-    let delta_t = (t - this.previousTime) / 1000.0; // Em segundos
+    let delta_t = (t - this.previousTime) / 1000.0;
     this.previousTime = t;
 
     this.checkKeys();
@@ -336,7 +335,7 @@ export class MyScene extends CGFscene {
     this.plane.display();
     this.popMatrix();
 
-
+    // Code for sphere
     // this.sphereMaterial.apply();
     // this.pushMatrix();
     // this.translate(0, 5, 0);
@@ -425,6 +424,4 @@ export class MyScene extends CGFscene {
     }
   }
   
-
-
 }

@@ -11,7 +11,6 @@ export class MyWaterDrop extends CGFobject {
         this.y = 0;
         this.z = 0;
         this.scaleY = 1;
-        this.gravity = 30;
 
         this.waterAppearance = new CGFappearance(scene);
         this.waterTexture = new CGFtexture(scene, "textures/lakeTexture/waterTex.jpg");
@@ -29,7 +28,7 @@ export class MyWaterDrop extends CGFobject {
 
     update(dt) {
         if (this.state === "FALLING") {
-            this.y -= dt * this.gravity;
+            this.y -= dt * 30; // With 30 being a acceleration for gravity
             if (this.y <= this.scene.getAbsoluteGroundY()) {
                 this.y = this.scene.getAbsoluteGroundY();
                 this.state = "SQUASHING";
@@ -38,6 +37,7 @@ export class MyWaterDrop extends CGFobject {
             this.scaleY -= dt * 5;
             if (this.scaleY <= 0.1) {
                 this.state = "INACTIVE";
+                this.scene.forest.extinguishAllFires();
             }
         }
     }

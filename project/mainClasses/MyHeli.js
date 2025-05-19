@@ -18,7 +18,6 @@ export class MyHeli extends CGFobject {
 
         this.tilt = 0;               // current tilt value
         this.maxTilt = Math.PI / 18; // ~10 degrees
-        this.tiltSpeed = 2;          // how fast tilt changes per second
         this.tiltTarget = 0;         // target tilt for smooth transitions
 
         this.texture = new CGFtexture(scene, "textures/helicopterTexture/helicopter.png");
@@ -91,7 +90,7 @@ export class MyHeli extends CGFobject {
         else if (this.state === "RETURNING") {
             const dx = this.heliportPosition.x - this.position.x;
             const dz = this.heliportPosition.z - this.position.z;
-            const dist = Math.sqrt(dx * dx + dz * dz);
+            let dist = Math.sqrt(dx * dx + dz * dz);
         
             const speed = Math.sqrt(this.velocity.x ** 2 + this.velocity.z ** 2);
         
@@ -111,6 +110,9 @@ export class MyHeli extends CGFobject {
                 // This is the case when the helicopter is ready to return , we first need to change it's direction to match the heliport direction in direct line
 
                 if(!this.faceDirection(dx, dz, delta_t)) return;
+
+                if(this.prevDist !== undefined && this.prevDist < dist) {dist = 0;}
+                this.prevDist = dist;
 
                 if (dist > 5) {
                     this.accelerate(1);
@@ -176,7 +178,7 @@ export class MyHeli extends CGFobject {
 
         // Smooth tilt transition
         const tiltDiff = this.tiltTarget - this.tilt;
-        const tiltStep = this.tiltSpeed * delta_t;
+        const tiltStep = 2 * delta_t;
 
         if (Math.abs(tiltDiff) <= tiltStep) {
             this.tilt = this.tiltTarget;
