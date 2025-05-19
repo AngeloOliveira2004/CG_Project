@@ -3,7 +3,7 @@ import { MyPlane } from "./MyPlane.js";
 import { MySphere } from "./mainClasses/MySphere.js";
 import { MyPanorama } from "./mainClasses/MyPanorama.js";
 import { MyBuilding } from "./mainClasses/MyBuilding.js";
-import { MyForest } from "./mainClasses/myForest.js";
+import { MyForest } from "./mainClasses/MyForest.js";
 import { MyHeli } from "./mainClasses/MyHeli.js";
 import { MyLake } from "./auxiliaryClasses/MyLake.js";
 import { MyFire } from "./mainClasses/MyFire.js";
