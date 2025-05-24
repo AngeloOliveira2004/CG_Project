@@ -92,6 +92,11 @@ export class MyScene extends CGFscene {
     this.fireTrees = false;
 
     this.sharedFire = new MyFire(this,[this.fire1Texture,this.fire2Texture]);
+
+    this.heliportLightShader = new CGFshader(this.gl, "shaders/heliportLight.vert", "shaders/heliportLight.frag");
+    this.heliportLightShader.setUniformsValues({ uBaseColor: [1.0, 1.0, 0.0, 1.0] });
+
+    this.startTime = null;
     
     this.forest = new MyForest(
       this, 
@@ -265,7 +270,16 @@ export class MyScene extends CGFscene {
     this.checkKeys();
     this.helicopter.update(delta_t);
     this.building.update(t);
-    
+
+    if (this.building.heliportState === "takeoff" || this.building.heliportState === "landing") {
+        if (this.startTime === null) this.startTime = t;
+        const relativeTime = (t - this.startTime) / (200.0 / this.helicopter.speedFactor);
+        this.heliportLightShader.setUniformsValues({ uTime: relativeTime });
+    } else {
+        this.heliportLightShader.setUniformsValues({ uTime: 0.0 });
+    }
+
+
     for(let i = 0; i < this.forest.trees.length; i++) {
       let tree = this.forest.trees[i].tree;
 

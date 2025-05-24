@@ -12,31 +12,8 @@ export class MyHeliportLight extends CGFobject {
         this.material.setShininess(10);
     }
 
-    update(time) {
-        const intensity = 0.5 + 0.5 * Math.sin(time / 100); // Using sin as sinusoidal function , best to ask later if correct approach
-
-        this.material.setEmission(
-            this.baseColor[0] * intensity,
-            this.baseColor[1] * intensity,
-            this.baseColor[2] * intensity,
-            1.0
-        );
-        this.material.setDiffuse(
-            this.baseColor[0] * intensity,
-            this.baseColor[1] * intensity,
-            this.baseColor[2] * intensity,
-            1.0
-        );
-    }
-
     display() {
-        this.material.apply();
         this.geometry.display();
-    }
-
-    reset() {
-        this.material.setEmission(0.0, 0.0, 0.0, 1.0);
-        this.material.setDiffuse(...this.baseColor);
     }
     
 }

@@ -120,13 +120,19 @@ export class MyBuilding extends CGFobject {
             [ offset, heliY,  offset],
         ];
 
+        this.scene.setActiveShader(this.scene.heliportLightShader);
+
         for (let i = 0; i < 4; i++) {
             this.scene.pushMatrix();
             this.scene.translate(...positions[i]);
             this.scene.scale(0.2, 0.2, 0.2);
             this.heliportLights[i].display();
             this.scene.popMatrix();
-        }        
+        }
+
+        this.scene.setActiveShader(this.scene.defaultShader);
+        
+        
     }
 
     generate_side_modules(width){
@@ -185,12 +191,6 @@ export class MyBuilding extends CGFobject {
     update(t) {
         this.heliport.update();
 
-        if (this.heliportState !== "idle") {
-            for (let light of this.heliportLights) {
-                light.update(t);
-            }
-        }
-
         if (t - this.lastSwitchTime > this.textureBlinkInterval) {
             this.lastSwitchTime = t;
     
@@ -205,12 +205,6 @@ export class MyBuilding extends CGFobject {
         this.lastSwitchTime = 0;
         this.currentHeliportTexture = 0;
         this.heliport.setState(state);
-
-        if (state === "idle") {
-        for (let light of this.heliportLights) {
-            light.reset();
-        }
-        }
     }    
     
     
