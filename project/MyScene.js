@@ -1,4 +1,4 @@
-import { CGFscene, CGFcamera, CGFaxis , CGFappearance, CGFtexture ,CGFshader} from "../lib/CGF.js";
+import { CGFscene, CGFcamera, CGFaxis , CGFappearance, CGFtexture ,CGFshader, CGFlight} from "../lib/CGF.js";
 import { MyPlane } from "./MyPlane.js";
 import { MySphere } from "./mainClasses/MySphere.js";
 import { MyPanorama } from "./mainClasses/MyPanorama.js";
@@ -20,7 +20,6 @@ export class MyScene extends CGFscene {
     super.init(application);
 
     this.initCameras();
-    this.initLights();
 
     this.previousTime = 0;
 
@@ -141,15 +140,28 @@ export class MyScene extends CGFscene {
     this.missionStarted = false;
     this.soundsActivated = true;
     this.sounds.turnOnHeli.loop = true;
-
+    this.initLights();
   }
+  
   initLights() {
-    this.lights[0].setPosition(500, 500, 500, 1);
-    this.lights[0].setAmbient(0.5, 0.5, 0.5, 1);
-    this.lights[0].setDiffuse(1.0, 1.0, 1.0, 1.0);
+  
+    this.lights[0].setPosition(1, 1, 0.5, 0);
+    this.lights[0].setAmbient(0.3, 0.3, 0.3, 1.0);
+    this.lights[0].setDiffuse(1.0, 0.95, 0.8, 1.0);
+    this.lights[0].setSpecular(1.0, 1.0, 1, 1.0);
     this.lights[0].enable();
     this.lights[0].update();
+
+    this.lights[1].setPosition(0, 1, 0, 0);
+    this.lights[1].setAmbient(0.1, 0.1, 0.2, 1.0);
+    this.lights[1].setDiffuse(0.3, 0.3, 0.5, 1.0);
+    this.lights[1].setSpecular(1, 1, 1, 1.0);
+    this.lights[1].enable();
+    this.lights[1].update();
+    
+  
   }
+
   initCameras() {
     this.camera = new CGFcamera(
       Math.PI/2,  // 90 degrees in radians - good starting point for panoramic views
@@ -337,6 +349,7 @@ export class MyScene extends CGFscene {
     this.setDefaultAppearance();
 
     this.lights[0].update();
+    this.lights[1].update();
 
     // Draw the panorama
     this.panorama.display();
