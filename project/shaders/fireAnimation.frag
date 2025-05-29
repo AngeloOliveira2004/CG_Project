@@ -4,8 +4,8 @@ precision highp float;
 
 varying vec2 vTextureCoord;
 
-uniform sampler2D uSampler;   // Base texture (e.g., flame)
-uniform sampler2D uSampler2;  // Distortion or filter texture
+uniform sampler2D uSampler;
+uniform sampler2D uSampler2;
 uniform float timeFactor;
 
 void main() {
@@ -16,7 +16,7 @@ void main() {
     vec4 color = texture2D(uSampler, vTextureCoord + offset);
     vec4 filter = texture2D(uSampler2, vTextureCoord + offset + vec2(0.1, 0.1));
 
-    // Combine them — tweak the influence of filter as desired
+    // Combine them 
     color += filter * 0.5;
 
     gl_FragColor = color;

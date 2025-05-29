@@ -90,12 +90,6 @@ export class MyFire extends CGFobject {
     this.initGLBuffers();
   }
   
-  // Method to update fire animation properties (can be called from Scene's update method)
-  updateAnimation(time) {
-    // All animation is handled in the shader, nothing to do here
-    // This method could be used to change fire properties over time if needed
-  }
-  
   // Main display method
   display(material) {
     if (material) {

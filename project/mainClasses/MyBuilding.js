@@ -18,7 +18,7 @@ export class MyBuilding extends CGFobject {
         this.door = new MyWindow(scene, 0.6, 0.6, doorTexture);
         this.sign = new MyWindow(scene, 1.5, 0.6, signTexture);
 
-        this.heliportState = "idle"; // or "up" / "down"
+        this.heliportState = "idle";
         this.lastSwitchTime = 0;
         this.textureBlinkInterval = 400;
         this.currentHeliportTexture = 0;
@@ -30,7 +30,7 @@ export class MyBuilding extends CGFobject {
             DOWN: new CGFtexture(scene, 'textures/helicopterTexture/heliportDOWN.jpg')
         };
 
-        this.heliport = new MyHeliport(scene, this.heliportTextures); // default para UP
+        this.heliport = new MyHeliport(scene, this.heliportTextures);
 
         this.heliportLights = [
             new MyHeliportLight(scene),

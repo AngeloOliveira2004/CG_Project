@@ -16,7 +16,7 @@ export class MyLake extends CGFobject {
         this.wall = new MyCylinder(scene, radius, radius, height, false, true);
 
         // Circle for the bottom
-        this.water = new MyCylinder(scene, radius/2, radius/2, height/2);
+        this.water = new MyCylinder(scene, radius/2, radius/2, height/2, true, false);
 
         // Appearance for the lake walls
         this.wallAppearance = new CGFappearance(scene);

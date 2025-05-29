@@ -7,9 +7,7 @@ export class MyWaterDrop extends CGFobject {
         this.scene = scene;
         this.cylinder = new MyCylinder(scene, 10, 10, 1.8, true, true);
         this.state = "INACTIVE";
-        this.x = 0;
-        this.y = 0;
-        this.z = 0;
+        this.position = {x : 0, y: 0, z: 0};
         this.scaleY = 1;
 
         this.waterAppearance = new CGFappearance(scene);
@@ -19,18 +17,18 @@ export class MyWaterDrop extends CGFobject {
     }
 
     reset(x, y, z) {
-        this.x = x;
-        this.y = y;
-        this.z = z;
+        this.position.x = x;
+        this.position.y = y;
+        this.position.z = z;
         this.state = "FALLING";
         this.scaleY = 1;
     }
 
     update(dt) {
         if (this.state === "FALLING") {
-            this.y -= dt * 30; // With 30 being a acceleration for gravity
-            if (this.y <= this.scene.getAbsoluteGroundY()) {
-                this.y = this.scene.getAbsoluteGroundY();
+            this.position.y -= dt * 30; // With 30 being a acceleration for gravity
+            if (this.position.y <= this.scene.getAbsoluteGroundY()) {
+                this.position.y = this.scene.getAbsoluteGroundY();
                 this.state = "SQUASHING";
             }
         } else if (this.state === "SQUASHING") {
@@ -50,7 +48,7 @@ export class MyWaterDrop extends CGFobject {
         if (this.state === "INACTIVE") return;
 
         this.scene.pushMatrix();
-        this.scene.translate(this.x, this.y, this.z);
+        this.scene.translate(this.position.x, this.position.y, this.position.z);
 
         if (this.state === "SQUASHING") {
             this.scene.scale(30, 1, 30); // Flattened

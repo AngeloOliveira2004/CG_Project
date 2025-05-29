@@ -6,7 +6,7 @@ export class MyBucket extends CGFobject {
     super(scene);
     this.scene = scene;
     
-    this.filled = false; // Flag to indicate if the bucket is filled , may be used later to fill the bucket with water
+    this.filled = false; // Flag to indicate if the bucket is filled
 
     // Create hollow bucket with no top but has bottom
     this.bucket = new MyCylinder(scene, 20, 20, 2, false, true);
