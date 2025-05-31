@@ -1,6 +1,6 @@
 # CG 2024/2025
 
-## Group T0xG0y
+## Group T11G03
 | Name             | Number    | E-Mail             |
 | ---------------- | --------- | ------------------ |
 | Ângelo Oliveira        | 202207798 | up202207798@up.pt               |
