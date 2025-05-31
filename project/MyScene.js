@@ -356,6 +356,7 @@ export class MyScene extends CGFscene {
 
     // Draw the panorama
     this.panorama.display();
+    
 
     // Draw the base plane
     this.pushMatrix();
