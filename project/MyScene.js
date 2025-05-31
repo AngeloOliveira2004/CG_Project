@@ -38,13 +38,15 @@ export class MyScene extends CGFscene {
     //Initialize fire shaders
     this.fireShader = new CGFshader(this.gl, "shaders/fireAnimation.vert", "shaders/fireAnimation.frag");
     this.fireShader.setUniformsValues({ uSampler: 0 });
+    
+    this.currentPanoramaIndex = 0;    
 
     //Initialize scene objects
     this.axis = new CGFaxis(this, 20, 1);
     this.plane = new MyPlane(this, 64, 0, 20, 0, 20);
     this.sphere = new MySphere(this, 100, 32, 16); // radius is 100 , can adjust the slices and stacks later
-    this.panorama = new MyPanorama(this, new CGFtexture(this, "textures/panorama4.jpg")); 
-    this.building = new MyBuilding(this, 15, 3, 4, new CGFtexture(this, "textures/windowTextures/window2.jpg"), new CGFtexture(this, "textures/doorTexture/door.jpg") , new CGFtexture(this, "textures/signTexture/bombeiros.png") , new CGFtexture(this, "textures/helicopterTexture/heliport.jpg") , [0.92, 0.90, 0.87, 0.1]); // width , height , windows per floor , window texture , color
+    this.panorama = new MyPanorama(this, new CGFtexture(this, "textures/panorama1.jpg")); // Initial panorama texture
+    this.building = new MyBuilding(this, 15, 3, 4, new CGFtexture(this, "textures/windowTextures/window1.jpg"), new CGFtexture(this, "textures/doorTexture/door.jpg") , new CGFtexture(this, "textures/signTexture/bombeiros.png") , new CGFtexture(this, "textures/helicopterTexture/heliport.jpg") , [0.92, 0.90, 0.87, 0.1]); // width , height , windows per floor , window texture , color
     this.helicopter = new MyHeli(this, [0.2, 0.2, 0.2, 0.2], 0, 0, 0); // Helicopter object
     this.lake = new MyLake(this, 3, 60); // Lake object
 
@@ -141,16 +143,6 @@ export class MyScene extends CGFscene {
     this.soundsActivated = true;
     this.sounds.turnOnHeli.loop = true;
     this.initLights();
-
-    this.panoramaTextures = [
-      "textures/panorama1.jpg",
-      "textures/panorama2.jpg",
-      "textures/panorama3.jpg",
-      "textures/panorama4.jpg"
-    ];
-
-    this.selectedPanoramaIndex = 0;
-    this.onPanoramaChanged();
 
   }
   
@@ -427,10 +419,13 @@ export class MyScene extends CGFscene {
     this.helicopter.updateHeli(this.helicopterControls);
   }
 
-  onPanoramaChanged() {
-    const selectedPath = this.panoramaTextures[this.selectedPanoramaIndex];
-    this.panorama.updateTexture(selectedPath);
-  }   
+  onPanoramaTextureChanged() {
+    const value = this.panoramaControls.selectedPanoramaIndex;
+    if (value === this.currentPanoramaIndex) return;
+
+    this.currentPanoramaIndex = value;
+    this.panorama.updatePanoramaTexture(this.panoramaControls);
+  }
 
   playSound(sound){
     if (this.soundsActivated) {
@@ -464,6 +459,15 @@ export class MyScene extends CGFscene {
       const sound = this.sounds[key];
       sound.volume = this.soundsActivated ? 1 : 0;
     }
+  }
+
+  stopAllSounds() {
+    for (const key in this.sounds) {
+      const sound = this.sounds[key];
+      sound.pause();
+      sound.currentTime = 0;
+    }
+    this.missionStarted = false;
   }
   
   

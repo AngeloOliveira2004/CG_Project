@@ -41,13 +41,13 @@ export class MyPanorama extends CGFobject {
         this.scene.popMatrix();
     }
 
-    updateTexture(newTexturePath) {
-        if (this.currentTexturePath === newTexturePath) return;
-    
-        this.currentTexturePath = newTexturePath;
+    updatePanoramaTexture(controls) {
+        const panoramaValue = parseInt(controls.selectedPanoramaIndex);
+        const newTexturePath = `textures/panorama${panoramaValue + 1}.jpg`;
         const newTexture = new CGFtexture(this.scene, newTexturePath);
         this.material.setTexture(newTexture);
     }
+    
         
 
     

@@ -19,14 +19,13 @@ export class MyInterface extends CGFinterface {
 
         const panoramaFolder = this.gui.addFolder('🌅 Panorama Settings');
         panoramaFolder.open();
-
+        
         const buildingFolder = this.gui.addFolder('🏢 Building Settings');
         buildingFolder.open();
 
         const helicopterFolder = this.gui.addFolder('🚁 Helicopter Settings')
         helicopterFolder.open();
 
-        
         const missionFolder = this.gui.addFolder('🎖️ Mission Settings')
         missionFolder.open();
 
@@ -34,21 +33,17 @@ export class MyInterface extends CGFinterface {
         fireFolder.open();
 
         const settingsFolder = this.gui.addFolder('⚙️ Settings');
-        settingsFolder.open();
+        settingsFolder.open();      
 
-        panoramaFolder.add(this.scene, 'selectedPanoramaIndex', { 
-            "Panorama 1": 0, 
-            "Panorama 2": 1, 
-            "Panorama 3": 2, 
-            "Panorama 4": 3 
-        }).name('Select Panorama').onChange(this.scene.onPanoramaChanged.bind(this.scene));        
-        
+        this.scene.panoramaControls = {
+            selectedPanoramaIndex: 0
+        };
 
         this.scene.controls = {
             buildingWidth: 15,      // Initial value for building width
             floors: 3,              // Initial number of floors
             windowsPerFloor: 4,     // Initial number of windows per floor
-            windowTexture: "textures/windowTextures/window2.jpg", // Initial window texture
+            windowTexture: "Window 1", // Initial window texture
             buildingColor: [0.92, 0.90, 0.87, 0.1], // Initial building color
         };
 
@@ -66,6 +61,15 @@ export class MyInterface extends CGFinterface {
             "Window 3"
         ];
 
+        // Panorama settings
+
+        panoramaFolder.add(this.scene.panoramaControls, 'selectedPanoramaIndex', { 
+            "Panorama 1": 0, 
+            "Panorama 2": 1, 
+            "Panorama 3": 2, 
+            "Panorama 4": 3 
+        }).name('Select Panorama').onChange(this.scene.onPanoramaTextureChanged.bind(this.scene));
+        
         // Building settings
 
         buildingFolder.add(this.scene.controls, 'buildingWidth', 5, 30).step(1).name('Building Width').onChange(this.scene.onBuildingPropertyChanged.bind(this.scene));
