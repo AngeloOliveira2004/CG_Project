@@ -141,6 +141,17 @@ export class MyScene extends CGFscene {
     this.soundsActivated = true;
     this.sounds.turnOnHeli.loop = true;
     this.initLights();
+
+    this.panoramaTextures = [
+      "textures/panorama1.jpg",
+      "textures/panorama2.jpg",
+      "textures/panorama3.jpg",
+      "textures/panorama4.jpg"
+    ];
+
+    this.selectedPanoramaIndex = 0;
+    this.onPanoramaChanged();
+
   }
   
   initLights() {
@@ -416,6 +427,11 @@ export class MyScene extends CGFscene {
     this.helicopter.updateHeli(this.helicopterControls);
   }
 
+  onPanoramaChanged() {
+    const selectedPath = this.panoramaTextures[this.selectedPanoramaIndex];
+    this.panorama.updateTexture(selectedPath);
+  }   
+
   playSound(sound){
     if (this.soundsActivated) {
         try {
@@ -443,12 +459,12 @@ export class MyScene extends CGFscene {
     }
   }
 
-  stopAllSounds() {
+  updateSoundVolumes() {
     for (const key in this.sounds) {
       const sound = this.sounds[key];
-      sound.pause();
-      sound.currentTime = 0;
+      sound.volume = this.soundsActivated ? 1 : 0;
     }
   }
+  
   
 }

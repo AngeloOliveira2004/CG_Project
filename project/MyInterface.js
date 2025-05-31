@@ -17,21 +17,31 @@ export class MyInterface extends CGFinterface {
         // https://github.com/dataarts/dat.gui/blob/master/API.md
         this.gui = new dat.GUI();
 
+        const panoramaFolder = this.gui.addFolder('🌅 Panorama Settings');
+        panoramaFolder.open();
+
         const buildingFolder = this.gui.addFolder('🏢 Building Settings');
-        buildingFolder.open(); // Optional: start with it open
+        buildingFolder.open();
 
         const helicopterFolder = this.gui.addFolder('🚁 Helicopter Settings')
-        helicopterFolder.open(); // Optional: start with it open
+        helicopterFolder.open();
 
         
         const missionFolder = this.gui.addFolder('🎖️ Mission Settings')
-        missionFolder.open(); // Optional: start with it open
+        missionFolder.open();
 
         const fireFolder = this.gui.addFolder('🔥 Fire Settings');
-        fireFolder.open(); // Optional: start with it open
+        fireFolder.open();
 
         const settingsFolder = this.gui.addFolder('⚙️ Settings');
-        settingsFolder.open(); // Optional: start with it open
+        settingsFolder.open();
+
+        panoramaFolder.add(this.scene, 'selectedPanoramaIndex', { 
+            "Panorama 1": 0, 
+            "Panorama 2": 1, 
+            "Panorama 3": 2, 
+            "Panorama 4": 3 
+        }).name('Select Panorama').onChange(this.scene.onPanoramaChanged.bind(this.scene));        
         
 
         this.scene.controls = {
@@ -79,8 +89,7 @@ export class MyInterface extends CGFinterface {
 
         // Settings settings 
 
-        settingsFolder.add(this.scene, 'soundsActivated').name('🔊 Sounds Activated');
-
+        settingsFolder.add(this.scene, 'soundsActivated').name('🔊 Sounds Activated').onChange(() => this.scene.updateSoundVolumes());
         
         // Fire settings
 

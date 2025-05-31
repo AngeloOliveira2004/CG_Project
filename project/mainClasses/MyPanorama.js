@@ -1,4 +1,4 @@
-import { CGFobject, CGFappearance } from "../../lib/CGF.js";
+import { CGFobject, CGFappearance, CGFtexture} from "../../lib/CGF.js";
 import { MySphere } from "./MySphere.js";
 
 
@@ -40,6 +40,15 @@ export class MyPanorama extends CGFobject {
     
         this.scene.popMatrix();
     }
+
+    updateTexture(newTexturePath) {
+        if (this.currentTexturePath === newTexturePath) return;
+    
+        this.currentTexturePath = newTexturePath;
+        const newTexture = new CGFtexture(this.scene, newTexturePath);
+        this.material.setTexture(newTexture);
+    }
+        
 
     
 }
