@@ -203,7 +203,7 @@ export class MyHeli extends CGFobject {
     
 
     accelerate(v) {
-        // Increase speed while maintaining direction
+        // Increase speed while maintaining direction 
         const factor = this.speedFactor || 1;
         const currentSpeed = Math.sqrt(this.velocity.x ** 2 + this.velocity.z ** 2);
         const newSpeed = Math.max(0, currentSpeed + v * factor);
