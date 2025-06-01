@@ -395,14 +395,11 @@ export class MyScene extends CGFscene {
     this.forest.displayFires(this.previousTime);
     this.popMatrix();
 
-    /*
-
+    // Draw the lake
     this.pushMatrix();
     this.translate(this.lakePosition.x , 0.1, this.lakePosition.z);
     this.lake.display();
     this.popMatrix();
-
-    */
   }
 
   getAbsoluteGroundY() {
