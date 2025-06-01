@@ -357,8 +357,6 @@ export class MyScene extends CGFscene {
     // Draw the panorama
     this.panorama.display();
     
-
-    /*
     // Draw the base plane
     this.pushMatrix();
     this.planeMaterial.apply();
@@ -381,6 +379,8 @@ export class MyScene extends CGFscene {
     this.building.display();
     this.popMatrix();
 
+    
+    /*
     // Draw the helicopter
     this.pushMatrix();
     let helicopterHeight = this.building.getCurrentBuildingHeight();
