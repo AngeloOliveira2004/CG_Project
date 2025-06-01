@@ -372,7 +372,6 @@ export class MyScene extends CGFscene {
     // this.sphere.display();
     // this.popMatrix();
 
-    /*
     // Draw the building
     this.pushMatrix();
     this.scale(this.scaleBuilding, this.scaleBuilding, this.scaleBuilding);
@@ -387,7 +386,6 @@ export class MyScene extends CGFscene {
     this.translate(0, helicopterHeight*10, this.scaleBuilding*this.translationBuilding);
     this.helicopter.display();
     this.popMatrix();
-    */
 
     // Draw the forest
     this.pushMatrix();
@@ -397,7 +395,6 @@ export class MyScene extends CGFscene {
     this.forest.displayFires(this.previousTime);
     this.popMatrix();
 
-    
     /*
 
     this.pushMatrix();
