@@ -358,6 +358,7 @@ export class MyScene extends CGFscene {
     this.panorama.display();
     
 
+    /*
     // Draw the base plane
     this.pushMatrix();
     this.planeMaterial.apply();
@@ -399,6 +400,8 @@ export class MyScene extends CGFscene {
     this.translate(this.lakePosition.x , 0.1, this.lakePosition.z);
     this.lake.display();
     this.popMatrix();
+
+    */
   }
 
   getAbsoluteGroundY() {
