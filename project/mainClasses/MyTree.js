@@ -94,7 +94,7 @@ export class MyTree extends CGFobject {
     this.numFireTriangles = 20 + Math.floor(Math.random() * 15);
     
     for (let i = 0; i < this.numFireTriangles; i++) {
-      const onTrunk = Math.random() < 0.20; // 20% on trunk, 80% on foliage
+      const onTrunk = Math.random() < 0.1; // 10% on trunk, 90% on foliage
       
       if (onTrunk) {
         this.addTrunkFire();
@@ -105,83 +105,52 @@ export class MyTree extends CGFobject {
   }
 
   addTrunkFire() {
-    // Calculate position on trunk
-    const heightRatio = Math.random(); // 0 to 1
-    const yPos = heightRatio * this.trunkHeight;
-    const angleAround = Math.random() * Math.PI * 2; // 0 to 2π
-    
-    const xPos = Math.cos(angleAround) * this.trunkRadius * 0.85; // Slightly offset from surface
-    const zPos = Math.sin(angleAround) * this.trunkRadius * 0.85;
-    
-    // Random rotation angles for more natural look
-    const rotX = Math.random() * Math.PI * 0.5;
-    const rotY = Math.random() * Math.PI * 2;
-    const rotZ = Math.random() * Math.PI * 0.5;
-    
-    // Random scale for variation
-    const scale = 0.3 + Math.random() * 0.2;
-    
-    // Random texture from available fire textures
-    const textureIndex = Math.floor(Math.random() * this.fireTextures.length);
-    
+    // Calculate random position on trunk
+    const h = Math.random();
+    const y = h * this.trunkHeight;
+  
+    // Random angle and radius for trunk fire placement
+    const angle = Math.random() * 2 * Math.PI;
+    const r = this.trunkRadius * 0.85;
+    const x = Math.cos(angle) * r;
+    const z = Math.sin(angle) * r;
+  
     this.fireInstances.push({
-      xOffset: xPos,
-      yOffset: yPos,
-      zOffset: zPos,
-      rotX: rotX,
-      rotY: rotY,
-      rotZ: rotZ,
-      scale: scale,
-      textureIndex: textureIndex,
+      xOffset: x,
+      yOffset: y,
+      zOffset: z,
+      rot: Math.random() * 2 * Math.PI,
+      scale: 0.3 + Math.random() * 0.2,
       onTrunk: true,
-      // Add slight animation offsets that will be used in the display
-      animPhase: Math.random() * Math.PI * 2,
-      animSpeed: 0.5 + Math.random() * 0.5
+      animPhase: Math.random() * 2 * Math.PI
     });
   }
+  
 
   addFoliageFire() {
-    // Choose a random position within foliage
-    const foliageHeightRatio = Math.random();
-    
-    // Calculate vertical position
-    const yPos = this.trunkHeight + (foliageHeightRatio * this.foliageHeight);
-    
-    // Choose a random position around the foliage
-    const angleAround = Math.random() * Math.PI * 2;
-    const radiusRatio = Math.random(); // How far from center (0-1)
-    const maxRadius = this.trunkRadius * 2.1 * (1 - foliageHeightRatio * 0.6); // Narrower at top
-    const radius = maxRadius * radiusRatio;
-    
-    const xPos = Math.cos(angleAround) * radius;
-    const zPos = Math.sin(angleAround) * radius;
-    
-    // Random rotation for triangle
-    const rotX = Math.random() * Math.PI * 0.5;
-    const rotY = Math.random() * Math.PI * 2;
-    const rotZ = Math.random() * Math.PI * 0.5;
-    
-    // Random scale - smaller at higher positions
-    const scale = 0.25 + (1 - foliageHeightRatio) * 0.15;
-    
-    // Random texture from available fire textures
-    const textureIndex = Math.floor(Math.random() * this.fireTextures.length);
-    
+    // Calculate random position in foliage area
+    const hRatio = Math.random();
+    const y = this.trunkHeight + hRatio * this.foliageHeight;
+  
+    // Random angle and radius for foliage fire placement
+    const angle = Math.random() * 2 * Math.PI;
+    const r = this.trunkRadius * 2.1 * (1 - hRatio * 0.6) * Math.random();
+  
+    // Calculate x and z offsets based on angle and radius
+    const x = Math.cos(angle) * r;
+    const z = Math.sin(angle) * r;
+  
     this.fireInstances.push({
-      xOffset: xPos,
-      yOffset: yPos,
-      zOffset: zPos,
-      rotX: rotX,
-      rotY: rotY,
-      rotZ: rotZ,
-      scale: scale,
-      textureIndex: textureIndex,
+      xOffset: x,
+      yOffset: y,
+      zOffset: z,
+      rot: Math.random() * 2 * Math.PI,
+      scale: 0.25 + (1 - hRatio) * 0.15,
       onTrunk: false,
-      // Add slight animation offsets
-      animPhase: Math.random() * Math.PI * 2,
-      animSpeed: 0.3 + Math.random() * 0.4
+      animPhase: Math.random() * 2 * Math.PI
     });
   }
+  
   
   display() {
     this.scene.pushMatrix();

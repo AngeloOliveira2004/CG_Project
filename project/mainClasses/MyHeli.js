@@ -308,7 +308,6 @@ export class MyHeli extends CGFobject {
         const dropX = this.position.x;
         const dropY = this.position.y + 13 - 22;
         const dropZ = this.position.z;
-        console.log("Drop position: ", dropX, dropY, dropZ);
         this.waterDrop.reset(dropX, dropY, dropZ);
     }    
       

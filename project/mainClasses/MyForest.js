@@ -1,4 +1,4 @@
-import { CGFobject } from "../../lib/CGF.js";
+import { CGFobject, CGFshader } from "../../lib/CGF.js";
 import { MyTree } from "./MyTree.js";
 
 export class MyForest extends CGFobject {
@@ -115,14 +115,14 @@ export class MyForest extends CGFobject {
     return false;
   }
 
-  displayFires(t) {
+  displayFires() {
     const shader = this.fireShader;
     const fireObject = this.sharedFire;
   
     // Set shader once
     this.scene.setActiveShader(shader);
-  
-    const currentTime = t / 1000.0;
+
+    this.scene.fire1Texture.bind(0);
   
     for (const { tree, x, z } of this.trees) {
       if (!tree.isBurning()) continue;
@@ -141,51 +141,23 @@ export class MyForest extends CGFobject {
       for (const fireInstance of fireInstances) {
         this.scene.pushMatrix();
   
-        // Animation offsets
-        const timeScale = fireInstance.animSpeed;
-        const xAnim = Math.sin(currentTime * 2.0 * timeScale + fireInstance.animPhase) * 0.08;
-        const yAnim = Math.sin(currentTime * 1.5 * timeScale + fireInstance.animPhase * 1.5) * 0.12;
-        const zAnim = Math.cos(currentTime * 1.8 * timeScale + fireInstance.animPhase * 0.7) * 0.06;
-  
-        // Adjust Y offset if it's above certain height (copied logic)
-        let yOffset = fireInstance.yOffset;
-        if (yOffset - 5 > 0) {
-          yOffset -= 3.5;
+        if (fireInstance.yOffset - 5 > 0) {
+          fireInstance.yOffset -= 4.5;
         }
   
         this.scene.translate(
-          fireInstance.xOffset + xAnim,
-          yOffset + yAnim,
-          fireInstance.zOffset + zAnim
+          fireInstance.xOffset,
+          fireInstance.yOffset,
+          fireInstance.zOffset
         );
-  
-        // Rotation flickering
-        const rotSpeed = 0.7 + fireInstance.animSpeed * 0.5;
-        this.scene.rotate(
-          fireInstance.rotX + Math.sin(currentTime * 3.0 * rotSpeed + fireInstance.animPhase) * 0.15,
-          1, 0, 0
-        );
-        this.scene.rotate(
-          fireInstance.rotY + Math.sin(currentTime * 2.5 * rotSpeed + fireInstance.animPhase * 1.3) * 0.1,
-          0, 1, 0
-        );
-        this.scene.rotate(
-          fireInstance.rotZ + Math.sin(currentTime * 3.2 * rotSpeed + fireInstance.animPhase * 0.8) * 0.12,
-          0, 0, 1
-        );
-  
-        // Scaling / pulse
-        const scaleBase = fireInstance.scale || 1.5;
-        const scalePulse = 1.0 + Math.sin(currentTime * 2.2 * timeScale + fireInstance.animPhase) * 0.1;
-        this.scene.scale(
-          scaleBase * scalePulse,
-          scaleBase * (1.0 + Math.abs(scalePulse - 1.0) * 0.5),
-          scaleBase * scalePulse
-        );
-  
-        // Apply material and render shared geometry
-        const material = this.fireTextures[fireInstance.textureIndex];
-        fireObject.display(material);
+
+        this.scene.rotate(fireInstance.rot, 0, 1, 0);
+        
+        this.fireShader.setUniformsValues({
+          uFlameOffset: fireInstance.animPhase
+        });
+        
+        fireObject.display();
   
         this.scene.popMatrix();
       }

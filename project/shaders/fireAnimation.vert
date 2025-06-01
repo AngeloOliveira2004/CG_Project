@@ -1,24 +1,23 @@
-#ifdef GL_ES
-precision highp float;
-#endif
+// fireAnimation.vert
+precision mediump float;
 
 attribute vec3 aVertexPosition;
 attribute vec2 aTextureCoord;
 
 uniform mat4 uMVMatrix;
 uniform mat4 uPMatrix;
-
-uniform float timeFactor;
+uniform float uTime;
 
 varying vec2 vTextureCoord;
 
 void main() {
     vec3 pos = aVertexPosition;
 
-    float wobble = sin(timeFactor + pos.y * 5.0) * 0.1;
-
-    pos.x += wobble * (1.0 - pos.y);
-    pos.z += cos(timeFactor + pos.y * 3.0) * 0.1;
+    // Only deform the top half of the flame
+    if (pos.y > 0.4) {
+        pos.x += 0.05 * sin(uTime * 5.0 + pos.y * 10.0);
+        pos.y += 0.025 * sin(uTime * 10.0 + pos.x * 15.0);
+    }
 
     gl_Position = uPMatrix * uMVMatrix * vec4(pos, 1.0);
     vTextureCoord = aTextureCoord;

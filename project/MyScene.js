@@ -34,10 +34,6 @@ export class MyScene extends CGFscene {
     this.enableTextures(true);
 
     this.setUpdatePeriod(50);
-
-    //Initialize fire shaders
-    this.fireShader = new CGFshader(this.gl, "shaders/fireAnimation.vert", "shaders/fireAnimation.frag");
-    this.fireShader.setUniformsValues({ uSampler: 0 });
     
     this.currentPanoramaIndex = 0;    
 
@@ -97,6 +93,9 @@ export class MyScene extends CGFscene {
     this.heliportLightShader = new CGFshader(this.gl, "shaders/heliportLight.vert", "shaders/heliportLight.frag");
     this.heliportLightShader.setUniformsValues({ uBaseColor: [1.0, 1.0, 0.0, 1.0] });
 
+    //Initialize fire shaders
+    this.fireShader = new CGFshader(this.gl, "shaders/fireAnimation.vert", "shaders/fireAnimation.frag");
+    this.fireShader.setUniformsValues({ uSampler: 0 });
     this.startTime = null;
     
     this.forest = new MyForest(
@@ -282,6 +281,10 @@ export class MyScene extends CGFscene {
     let delta_t = (t - this.previousTime) / 1000.0;
     this.previousTime = t;
 
+    if (this.startTimeShader == null) this.startTimeShader = t;
+    let relativeTimeShader = (t - this.startTimeShader) / 1000.0;
+    this.fireShader.setUniformsValues({ uTime: relativeTimeShader });
+
     this.checkKeys();
     this.helicopter.update(delta_t);
     this.building.update(t);
@@ -300,6 +303,8 @@ export class MyScene extends CGFscene {
 
       tree.update(delta_t);
     }
+
+    this.forest.displayFires();
 
     if (this.followHeliCam) {
       const localPos = this.helicopter.position;
