@@ -13,12 +13,6 @@ varying vec2 vTextureCoord;
 void main() {
     vec3 pos = aVertexPosition;
 
-    // Only deform the top half of the flame
-    if (pos.y > 0.4) {
-        pos.x += 0.05 * sin(uTime * 5.0 + pos.y * 10.0);
-        pos.y += 0.025 * sin(uTime * 10.0 + pos.x * 15.0);
-    }
-
     gl_Position = uPMatrix * uMVMatrix * vec4(pos, 1.0);
     vTextureCoord = aTextureCoord;
 }
