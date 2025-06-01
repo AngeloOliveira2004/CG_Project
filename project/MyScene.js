@@ -354,8 +354,12 @@ export class MyScene extends CGFscene {
     this.lights[0].update();
     this.lights[1].update();
 
+    /*
+
     // Draw the panorama
     this.panorama.display();
+
+    
     
 
     // Draw the base plane
@@ -366,12 +370,16 @@ export class MyScene extends CGFscene {
     this.plane.display();
     this.popMatrix();
 
+    */
+
     // Code for sphere
-    // this.sphereMaterial.apply();
-    // this.pushMatrix();
-    // this.translate(0, 5, 0);
-    // this.sphere.display();
-    // this.popMatrix();
+    this.sphereMaterial.apply();
+    this.pushMatrix();
+    this.translate(0, 5, 0);
+    this.sphere.display();
+    this.popMatrix();
+
+    /*
 
     // Draw the building
     this.pushMatrix();
@@ -399,6 +407,8 @@ export class MyScene extends CGFscene {
     this.translate(this.lakePosition.x , 0.1, this.lakePosition.z);
     this.lake.display();
     this.popMatrix();
+
+    */
   }
 
   getAbsoluteGroundY() {
